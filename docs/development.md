@@ -1,5 +1,16 @@
 # Development and verification
 
+## Source-only pushes
+
+GitHub Actions is disabled in [this repository's Actions settings](https://github.com/pkr-9/finance-tracker-no-admin/settings/actions) as of 16 December 2026. This applies to all branches, pull requests and manual runs, including image promotion. The workflow files remain in Git for reference. This policy supersedes earlier CI instructions.
+
+1. Development is closed on this user-only project. Keep the existing source available. Only make maintenance changes when explicitly requested, and verify them locally.
+2. Run the relevant checks below locally. Record the revision, commands, results and any skipped checks in [module status](module-status.md). Keep unmet release gates open. Do not dispatch, rerun or wait for hosted workflows.
+3. Review the staged diff and push only source, tests, configuration, lockfiles and documentation. Exclude credentials, packaged binaries, images, caches, reports and test output. Do not upload artifacts or publish container images.
+4. Before pushing, check **Settings > Actions > General > Disable actions** or run `gh api repos/pkr-9/finance-tracker-no-admin/actions/permissions --jq .enabled` and confirm `false`. A new repository needs its own setting before the first push. If enabled unexpectedly, pause the push and restore the setting.
+
+Only resume Actions on explicit owner request. Review storage limits and retention first. Historical runs cannot supply deleted artifacts. A future hosted release requires fresh checks and matching artifacts for the same commit.
+
 Start with the [frontend](frontend-quickstart.md) and [backend](backend-quickstart.md) commands for a clean checkout. This guide covers verification and integration. Use [module status](module-status.md) to resume development and [the local container runbook](deployment-operations.md) for an isolated deployment rehearsal.
 
 ## Toolchain
@@ -77,9 +88,9 @@ docker build -t finance-tracker-frontend:local ./finance-tracker-react
 docker build -t finance-tracker-backend:local ./finance-tracker-springboot
 ```
 
-For another API origin use the public `PUBLIC_API_URL` and `PUBLIC_ENVIRONMENT` frontend build arguments. Never pass credentials in them. The backend image build runs unit and architecture tests. Database integration is a separate CI check. See [release preparation](deployment-operations.md) for immutable artifacts and image promotion.
+For another API origin use the public `PUBLIC_API_URL` and `PUBLIC_ENVIRONMENT` frontend build arguments. Never pass credentials in them. The backend image build runs unit and architecture tests. Run database integration tests separately with Maven `verify` and Docker. See [release preparation](deployment-operations.md) for immutable artifacts and image promotion.
 
-Five CI workflows check [frontend](../.github/workflows/frontend-ci.yml), [backend](../.github/workflows/backend-ci.yml), [contracts and documentation](../.github/workflows/contracts-and-docs-ci.yml), [security](../.github/workflows/security-ci.yml) and [operations](../.github/workflows/operations-ci.yml). The separate [manual promotion workflow](../.github/workflows/release-image.yml) takes a component and a verified main commit. Merging a PR does not open registration.
+The five paused CI workflows cover [frontend](../.github/workflows/frontend-ci.yml), [backend](../.github/workflows/backend-ci.yml), [contracts and documentation](../.github/workflows/contracts-and-docs-ci.yml), [security](../.github/workflows/security-ci.yml) and [operations](../.github/workflows/operations-ci.yml). The paused [manual promotion workflow](../.github/workflows/release-image.yml) takes a component and a verified main commit. Merging a PR does not open registration.
 
 Security checks include npm audit, OSV checks of Maven dependencies and Trivy scans. `node scripts/audit-backend.mjs` uses the generated CycloneDX inventory and sends dependency names and versions to OSV. Review the [release gates](m21-release-review.md) for outstanding manual and environment checks.
 

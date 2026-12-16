@@ -2,11 +2,11 @@
 
 Version: 1.20.1
 
-Last updated: 13 December 2026
+Last updated: 16 December 2026
 
 Purpose: the first reference for continuing development. Read this file before analyzing project files, then use the relevant entry in the [Implementation Plan](implementation-plan.md). Product behavior remains authoritative in the [product requirements](product-requirements.md) and [technical specification](technical-specification.md).
 
-**Repository update preference (26 November 2026):** after successfully completing each module, commit and push its implementation, tests and documentation to GitHub. Preserve all existing work, keep unrelated local files separate, and use a review branch/PR when appropriate. The user has authorized keeping the repository updated and merging compatible dependency PRs after verification; do not bypass failed checks, force-push shared history or bundle unverified major toolchain migrations into module completion.
+**GitHub Actions paused on 16 December 2026.** Development is closed on this user-only project. Keep the existing source available. Only make maintenance changes when explicitly requested, and verify them locally. Push reviewed source, tests, configuration and documentation only. Keep builds and caches out of Git. Follow the [source-only policy](development.md#source-only-pushes) even where older handoffs refer to CI.
 
 ## 1. Current dispatch
 

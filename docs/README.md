@@ -1,8 +1,10 @@
 # Personal Finance Tracker documentation
 
+**GitHub Actions is disabled for this repository.** Development is closed on this user-only project. Keep the existing source available. Only make maintenance changes when explicitly requested, and verify them locally. See [source-only pushes](development.md#source-only-pushes) before committing.
+
 Start with the [project overview](project-overview.md). It explains who uses the tracker, walks through three financial examples and summarizes the measured results. All project Markdown files live directly in `docs/`.
 
-For a fresh deployment, follow [Deploy on one Ubuntu VPS](ubuntu-vps-deployment.md). It covers the clean repository copy, GitHub Actions, credentials, Docker setup and the remaining steps before opening registration.
+The [Ubuntu VPS guide](ubuntu-vps-deployment.md) covers credentials and Docker setup. Its hosted build and image promotion steps are paused.
 
 **13 December 2026** — M01–M20 have implementations within their recorded scope. M21 passed the final local workload with synthetic data. [Release approval](m21-release-review.md) remains open and M22 has not started. The [module register](module-status.md#2-module-register) preserves earlier review states and scope limits.
 

@@ -1,5 +1,7 @@
 # Module Implementation Plan
 
+**GitHub Actions is disabled for this repository.** Development is closed on this user-only project. Keep the existing source available. Only make maintenance changes when explicitly requested, and verify them locally. See [source-only pushes](development.md#source-only-pushes) before committing.
+
 Version: 1.0
 
 Date: 30 October 2026

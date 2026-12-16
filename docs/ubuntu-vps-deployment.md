@@ -1,8 +1,10 @@
 # Deploy Personal Finance Tracker on one Ubuntu VPS
 
+**Hosted builds paused on 16 December 2026.** Follow the [source-only policy](development.md#source-only-pushes). For routine changes, run local checks and push to the existing origin. Skip repository creation and stop before section 5. A source push produces no new images.
+
 **Task 1 · 15 December 2026 · Starting checkout `codex/m21-release-qualification` at `92eaaad`**
 
-Use a **new private GitHub repository** for the source. Let the existing GitHub Actions run tests and publish two images to GitHub Container Registry (GHCR). Send a small configuration archive from Windows over SSH. On the VPS, run Caddy, React served by Nginx, Spring Boot and PostgreSQL using Docker Compose. Run the database migrator once per schema release. You decide when to activate each release.
+The original deployment procedure assumes a private repository and two verified images published to GitHub Container Registry (GHCR). Send a small configuration archive from Windows over SSH. On the VPS, run Caddy, React served by Nginx, Spring Boot and PostgreSQL using Docker Compose. Run the database migrator once per schema release. You decide when to activate each release.
 
 **The first deployment targets** a restricted HTTPS site, an API reporting `prod` and `registrationOpen: false`, a migrated empty database and a working readiness check. These are instructions for a first hosted test with synthetic data. No VPS deployment or GitHub run is recorded here.
 
@@ -173,7 +175,7 @@ Check that the new copy contains [the VPS overlay](../infra/compose.vps.yml), [o
 
 ### Review, commit and push
 
-Create a new **empty private** repository on GitHub, for example `finance-vps`. Leave README, license and Git ignore initialization unchecked. This project's docs check expects every tracked Markdown file directly under `docs/`. Enable Actions, check the account's minutes/billing limits and allow the pinned workflow actions. From the new directory in the same PowerShell session run the following.
+Create a new **empty private** repository on GitHub, for example `finance-vps`. Leave README, license and Git ignore initialization unchecked. This project's docs check expects every tracked Markdown file directly under `docs/`. Disable Actions in the new repository before the first push. From the new directory in the same PowerShell session run the following.
 
 ```powershell
 git add -- .github contracts docs finance-tracker-react finance-tracker-springboot infra scripts .gitattributes .gitignore toolchain.json
@@ -189,7 +191,7 @@ git diff --cached -- .gitignore infra/compose.vps.yml infra/Caddyfile.prod finan
 git status --short
 ```
 
-Expect six workflow YAMLs. Review all staged paths and sensitive-looking files, especially hidden configuration and docs. Run the following checks with Node and Python 3.11+ if installed. The Actions workflows also run verification. Resolve any failures before release.
+Expect six workflow YAMLs. Review all staged paths and sensitive-looking files, especially hidden configuration and docs. Run the following checks with Node and Python 3.11+ if installed. Hosted checks are paused. Resolve any failures before release.
 
 ```powershell
 node scripts/verify-docs.mjs
@@ -208,6 +210,8 @@ git rev-parse HEAD
 ```
 
 ## 5. Build and publish on GitHub
+
+**Paused.** The following procedure is for a future owner-approved resumption of Actions. Existing workflow logs cannot replace deleted release artifacts. Keep the release blocked until a fresh build passes all checks.
 
 1. Confirm `main` is the default branch. Under **Settings → Environments**, configure `release` for `main` only. Use required review where available. Check [private-repository plan support](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments) early. If your account cannot configure the protected environment, resolve the plan or deployment controls before promotion. Keep the repository private.
 2. Wait for **Backend CI**, **Frontend CI**, **Contracts and documentation CI**, **Initial security checks** and **Operations CI** to pass on the same **push to main**. A PR run or results copied from the previous repo will not satisfy [the selector](../scripts/select-release-run.py). CI packages tested outputs for 14 days. If they expire, create a fresh reviewed main push and use its new SHA.
@@ -604,7 +608,7 @@ If initialization failed after writing `PG_VERSION`, inspect the failure private
 
 ### Start in dependency order
 
-Validate the **production** proxy and mounts explicitly. Operations CI checks both proxy configurations. Start PostgreSQL, run [Flyway as the migrator](../finance-tracker-springboot/src/main/java/com/tracker/finance/config/DatabaseMigrations.java), then apply [runtime grants](../finance-tracker-springboot/src/main/resources/db/operations/runtime-grants.sql) through PostgreSQL's private socket. The web process has Flyway disabled. Do not proceed after any failing command.
+Validate the **production** proxy and mounts explicitly. While Actions is paused, validate both proxy configurations locally. Start PostgreSQL, run [Flyway as the migrator](../finance-tracker-springboot/src/main/java/com/tracker/finance/config/DatabaseMigrations.java), then apply [runtime grants](../finance-tracker-springboot/src/main/resources/db/operations/runtime-grants.sql) through PostgreSQL's private socket. The web process has Flyway disabled. Do not proceed after any failing command.
 
 ```bash
 dc run --rm --no-deps --entrypoint caddy proxy validate --config /etc/caddy/Caddyfile --adapter caddyfile

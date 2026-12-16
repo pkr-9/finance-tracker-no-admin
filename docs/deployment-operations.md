@@ -124,7 +124,9 @@ Cost inputs default to unknown and generate an alert. Populate `telemetry/costs.
 
 ## Release, rollback and final hosted qualification
 
-Successful CI produces separately hashed backend/frontend release artifacts. The manual image-promotion workflow accepts a full main commit, requires successful Backend, Frontend, Contracts/documentation, Security and Operations checks for that exact commit, downloads its artifact, verifies the complete inventory, builds a runtime image and scans it before publishing a digest and SBOM. Failed or unavailable security scans block promotion. Configure the protected `release` environment before use. No release workflow has been executed as part of this local-only task.
+**Hosted releases are paused.** Follow the [source-only policy](development.md#source-only-pushes). Keep existing deployment and rollback resources intact. Do not start promotion or substitute an unverified local image.
+
+When authorized and enabled, successful CI produces separately hashed backend/frontend release artifacts. The manual image-promotion workflow accepts a full main commit, requires successful Backend, Frontend, Contracts/documentation, Security and Operations checks for that exact commit, downloads its artifact, verifies the complete inventory, builds a runtime image and scans it before publishing a digest and SBOM. Failed or unavailable security scans block promotion. Configure the protected `release` environment before use. No release workflow has been executed as part of this local-only task.
 
 Local activation accepts a recorded candidate release, acquires a deployment lock, backs up before API changes and checks health. Frontend activation is independent. API automatic rollback is limited to identical migration inventories; schema changes require explicit migration review and a compatibility rehearsal. A failed candidate restores its preceding image/configuration without downgrading or overwriting the database. Never use a database restore as an automatic rollback for an ordinary application release.
 
