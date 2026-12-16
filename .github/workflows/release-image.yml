@@ -1,0 +1,89 @@
+name: Promote verified component
+on:
+  workflow_dispatch:
+    inputs:
+      component:
+        type: choice
+        options: [backend, frontend]
+        required: true
+      commit:
+        description: Full main commit with all five checks successful
+        required: true
+        type: string
+      api_url:
+        description: Frontend only - HTTPS API URL ending in /api/v1
+        required: false
+        type: string
+permissions:
+  contents: read
+  actions: read
+  packages: write
+concurrency:
+  group: release-${{ inputs.component }}
+  cancel-in-progress: false
+jobs:
+  promote:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    environment: release
+    env:
+      COMMIT: ${{ inputs.commit }}
+      COMPONENT: ${{ inputs.component }}
+      API_URL: ${{ inputs.api_url }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Validate trusted source and exact checks
+        run: |
+          [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]]
+          git merge-base --is-ancestor "$COMMIT" origin/main
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$COMMIT&event=push&per_page=100" > runs.json
+          run_id=$(python3 scripts/select-release-run.py --runs runs.json --commit "$COMMIT" --component "$COMPONENT")
+          gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name "$COMPONENT-release" --dir release
+          python3 scripts/release-artifact.py verify --component "$COMPONENT" --commit "$COMMIT" --directory release
+          git checkout --detach "$COMMIT"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: finance-tracker-react/.node-version
+      - name: Apply public frontend configuration
+        if: inputs.component == 'frontend'
+        run: node finance-tracker-react/scripts/configure-runtime.mjs --api-url "$API_URL" --environment production --out release/site
+      - name: Build verified artifact into runtime image
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}/$COMPONENT:$COMMIT-$GITHUB_RUN_ID"
+          echo "RELEASE_IMAGE=$image" >> "$GITHUB_ENV"
+          docker build --tag "$image" release
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.76.1
+          image-ref: ${{ env.RELEASE_IMAGE }}
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+          ignore-unfixed: false
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.76.1
+          image-ref: ${{ env.RELEASE_IMAGE }}
+          format: cyclonedx
+          output: image-sbom.json
+      - name: Publish scanned image and record immutable identity
+        env:
+          REGISTRY_TOKEN: ${{ github.token }}
+        run: |
+          printf '%s' "$REGISTRY_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker push "$RELEASE_IMAGE"
+          docker image inspect "$RELEASE_IMAGE" --format '{{json .RepoDigests}}' > image-digests.json
+          sha256sum release/site/runtime-config.json release/site/index.html > frontend-config.sha256 2>/dev/null || test "$COMPONENT" = backend
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-evidence-${{ inputs.component }}
+          path: |
+            image-digests.json
+            image-sbom.json
+            release/release.json
+            frontend-config.sha256
+          retention-days: 90

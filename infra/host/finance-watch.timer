@@ -1,0 +1,9 @@
+[Unit]
+Description=Scheduled finance watch
+[Timer]
+OnCalendar=*-*-* *:02/5:00
+Unit=finance@watch.service
+Persistent=true
+AccuracySec=15s
+[Install]
+WantedBy=timers.target

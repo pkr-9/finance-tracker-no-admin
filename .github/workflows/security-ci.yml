@@ -1,0 +1,40 @@
+name: Initial security checks
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: '20 5 * * 1'
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: finance-tracker-react/.node-version
+      - name: Audit all frontend dependencies, including build tools
+        working-directory: finance-tracker-react
+        run: npm audit --audit-level=high
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21.0.13'
+          problem-matcher: true
+          cache: maven
+          cache-dependency-path: finance-tracker-springboot/pom.xml
+      - name: Resolve backend dependency inventory
+        working-directory: finance-tracker-springboot
+        run: bash ./mvnw -B -ntp org.cyclonedx:cyclonedx-maven-plugin:2.9.3:makeAggregateBom
+      - name: Audit resolved backend dependencies against OSV
+        run: node scripts/audit-backend.mjs
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.76.1
+          scan-type: fs
+          scan-ref: .
+          scanners: secret
+          skip-dirs: .git,.tools,.artifacts,.local,finance-tracker-react/node_modules,finance-tracker-react/dist,finance-tracker-springboot/target
+          exit-code: '1'

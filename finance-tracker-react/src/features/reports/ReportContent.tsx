@@ -1,0 +1,23 @@
+import { Link } from 'react-router-dom';
+import { formatMoney } from '../../shared/money';
+import { formatDate } from '../../shared/dates';
+import { drillLink } from './filters';
+import type { Metric, SummaryReport, Supplement } from './reportApi';
+export function MetricValue({ metric, label }: { metric: Metric; label: string }) {
+  const link = drillLink(metric);
+  return metric.available && metric.amount != null ? (link ? <Link to={link} aria-label={`${label}: ${formatMoney(metric.amount)}. View transactions`}>{formatMoney(metric.amount)}</Link> : <span>{formatMoney(metric.amount)}</span>) : <span>Not available yet</span>;
+}
+export function SupplementView({ section, label }: { section: Supplement; label: string }) {
+  return <section><h3>{label}</h3>{section.status === 'EXCLUDED_BY_ACCOUNT_FILTER' ? <p>Choose the whole area to see consumption shares. An account shows payments, not each person's share.</p> : section.status === 'NOT_AVAILABLE' ? <p>This information is not available in this release.</p> : section.sources.map(source => <div key={source.id}>{source.complete === false && <p role="status">Expected totals are incomplete for this date range.</p>}{source.coverageNote && <p>{source.coverageNote}</p>}<ul>{source.items.map((item, i) => <li key={i}>{item.label}: {formatMoney(item.amount)} — {item.definition}</li>)}</ul></div>)}</section>;
+}
+export function SummaryContent({ report, compact = false }: { report: SummaryReport; compact?: boolean }) {
+  const metrics: [string, Metric][] = [['Income', report.income], ['Spending after refunds', report.consumption], ['Period surplus', report.periodSurplus], ['Cash inflow', report.cashInflow], ['Cash outflow', report.cashOutflow], ['Net account change', report.netCashChange]];
+  return <><p>{formatDate(report.scope.from)} – {formatDate(report.scope.to)} · INR · {report.scope.timezone}{report.scope.accountId ? ' · Selected account' : ' · Whole area'}</p>
+    <p>Cash figures cover movements in recorded accounts, including credit-card charges and refunds. Select a bank or cash account to review its own movements.</p>
+    <dl className="report-metrics">{metrics.map(([label, metric]) => <div key={label}><dt>{label}</dt><dd><MetricValue label={label} metric={metric} /></dd><dd className="metric-definition">{metric.definition}</dd></div>)}</dl>
+    {!compact && <><section className="account-section"><h2>Account positions</h2><p>Starting position: {formatMoney(report.startingPosition)} · Closing position: {formatMoney(report.closingPosition)}. These are balances of recorded accounts, not a valuation of everything you own.</p>
+      {report.accountPositions.length === 0 ? <p>No accounts in this area yet.</p> : <div className="table-scroll" tabIndex={0} role="region" aria-label="Account positions"><table><caption>Balances as of {formatDate(report.scope.to)}</caption><thead><tr><th scope="col">Account</th><th scope="col">Starting balance</th><th scope="col">Closing balance</th><th scope="col">Card amount owed</th></tr></thead><tbody>{report.accountPositions.map(a => <tr key={a.id}><th scope="row"><Link to={`/w/${report.scope.workspaceId}/accounts/${a.id}`}>{a.name}</Link>{a.archived && ' (archived)'}</th><td>{formatMoney(a.startingPosition)}</td><td>{formatMoney(a.position)}</td><td>{a.type === 'CREDIT_CARD' ? formatMoney(a.owedAmount) : 'Not applicable'}</td></tr>)}</tbody></table></div>}
+      <dl className="report-metrics">{([['Opening balances', report.openingMovements], ['Reconciliation adjustments', report.adjustments], ['Transfer movements', report.transfers]] as [string, Metric][]).map(([label, metric]) => <div key={label}><dt>{label}</dt><dd><MetricValue label={label} metric={metric} /></dd><dd className="metric-definition">{metric.definition}</dd></div>)}</dl></section>
+      <section className="account-section"><h2>Other financial information</h2><dl className="report-metrics">{([['Reimbursement recoveries', report.reimbursementRecovery], ['Capital purchases', report.capitalPurchases], ['Tax payments', report.taxPayments], ['Reimbursable costs', report.reimbursableCosts]] as [string, Metric][]).filter(([, metric]) => metric?.available).map(([label, metric]) => <div key={label}><dt>{label}</dt><dd><MetricValue metric={metric} label={label} /></dd><dd className="metric-definition">{metric.definition}</dd></div>)}</dl><SupplementView section={report.expected} label="Expected activity" /><SupplementView section={report.outstanding} label="Outstanding amounts" /><SupplementView section={report.householdConsumption} label="Your household consumption shares" /><ul>{report.exclusions.map(text => <li key={text}>{text}</li>)}</ul></section></>}
+  </>;
+}

@@ -1,0 +1,28 @@
+import { readFile, writeFile } from 'node:fs/promises';
+import { gzipSync } from 'node:zlib';
+import path from 'node:path';
+const root = path.resolve('dist');
+const manifest = JSON.parse(await readFile(path.join(root, '.vite/manifest.json'), 'utf8'));
+const modules = JSON.parse(await readFile(path.join(root, '.vite/modules.json'), 'utf8'));
+if (modules.some(id => /src\/legacy\/|node_modules\/(axios|recharts|@tanstack\/react-query)\//.test(id))) throw new Error('Retired code entered the production bundle');
+const entry = Object.keys(manifest).find(key => manifest[key].isEntry);
+if (!entry) throw new Error('Missing entry point');
+const collect = (key, found = new Set()) => {
+  const item = manifest[key];
+  found.add(item.file);
+  for (const file of [...(item.css ?? []), ...(item.assets ?? [])]) found.add(file);
+  for (const dependency of item.imports ?? []) if (!found.has(manifest[dependency].file)) collect(dependency, found);
+  return found;
+};
+const sizes = {};
+for (const item of Object.values(manifest)) for (const file of [item.file, ...(item.css ?? []), ...(item.assets ?? [])]) sizes[file] = gzipSync(await readFile(path.join(root, file))).length;
+const first = [...collect(entry)];
+const js = first.filter(file => file.endsWith('.js')).reduce((sum, file) => sum + sizes[file], 0);
+const css = first.filter(file => file.endsWith('.css')).reduce((sum, file) => sum + sizes[file], 0);
+const initial = first.reduce((sum, file) => sum + sizes[file], 0) + gzipSync(await readFile(path.join(root, 'index.html'))).length + (await readFile(path.join(root, 'runtime-config.json'))).length + (await readFile(path.join(root, 'icon.svg'))).length;
+const lazy = Object.entries(manifest).filter(([, value]) => value.isDynamicEntry).map(([key]) => ({ route: key, gzipBytes: [...collect(key)].filter(file => !first.includes(file)).reduce((sum, file) => sum + sizes[file], 0) }));
+if (lazy.length < 2) throw new Error('Expected separate service and help route chunks');
+const report = { initialJs: js, initialCss: css, initialResources: initial, lazy, limits: { initialJs: 250 * 1024, initialCss: 50 * 1024, initialResources: 500 * 1024, lazyRoute: 200 * 1024 } };
+await writeFile(path.join(root, '.vite/bundle-report.json'), JSON.stringify(report, null, 2) + '\n');
+console.log(JSON.stringify(report, null, 2));
+if (js > report.limits.initialJs || css > report.limits.initialCss || initial > report.limits.initialResources || lazy.some(item => item.gzipBytes > report.limits.lazyRoute)) throw new Error('Asset budget exceeded');

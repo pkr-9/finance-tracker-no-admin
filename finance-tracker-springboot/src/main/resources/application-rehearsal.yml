@@ -1,0 +1,48 @@
+# Synthetic local containers only. HTTPS, restricted SQL roles and the real
+# recovery fence are exercised, while email/object traffic stays in local mocks.
+spring:
+  config:
+    import: configtree:/run/secrets/
+  flyway:
+    enabled: false
+  mail:
+    host: 127.0.0.1
+    port: 1025
+app:
+  platform:
+    environment: local
+  frontend-origin: ${APP_FRONTEND_ORIGIN}
+  api-public-url: ${APP_API_PUBLIC_URL}
+  cors:
+    allowed-origins: ${APP_FRONTEND_ORIGIN}
+  session:
+    secure-cookie: true
+  registration-open: true
+  providers:
+    enabled: true
+  jobs:
+    enabled: true
+  hmac-key-file: /run/secrets/hmac.key
+  object-key-file: /run/secrets/object-keys.properties
+  support:
+    key-file: /run/secrets/support-keys.properties
+  privacy:
+    enabled: true
+    startup-reconcile: true
+    key-file: /run/secrets/deletion-keys.properties
+    manifest-dir: /var/lib/finance/deletion-manifest
+  mail:
+    transport: smtp
+    from: rehearsal@example.invalid
+    daily-cap: 90
+    optional-daily-cap: 40
+  storage:
+    endpoint: http://127.0.0.1:9099
+    region: us-east-1
+    bucket: finance-rehearsal
+    credentials-file: /run/secrets/storage.properties
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

@@ -1,0 +1,101 @@
+# Preparation only. Run the host preflight and external qualification before use.
+# Static frontend deployment is independent (Pages or Dockerfile.release).
+name: finance-production
+x-runtime: &runtime
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  logging: {driver: journald, options: {tag: finance}}
+services:
+  postgres:
+    <<: *runtime
+    image: ${POSTGRES_IMAGE:?Use infra/images.json digest}
+    user: 70:70
+    entrypoint: [postgres]
+    command: [-D, /var/lib/postgresql/data, -c, config_file=/etc/postgresql/postgresql.conf, -c, hba_file=/etc/postgresql/pg_hba.conf]
+    tmpfs: ['/tmp', '/var/run/postgresql:uid=70,gid=70,mode=0750']
+    networks: [database]
+    volumes:
+      - ${DATA_ROOT:?Encrypted mounted path}/postgres:/var/lib/postgresql/data
+      - ${SECRETS_ROOT:?}/db-certificates:/run/certificates:ro
+      - ${SECRETS_ROOT}/database:/run/secrets:ro
+      - ./database/postgresql.conf:/etc/postgresql/postgresql.conf:ro
+      - ./database/pg_hba.conf:/etc/postgresql/pg_hba.conf:ro
+    healthcheck:
+      test: [CMD, pg_isready, -U, finance_runtime, -d, finance]
+      interval: 10s
+      timeout: 3s
+      retries: 20
+    mem_limit: 1g
+  api:
+    <<: *runtime
+    image: ${API_IMAGE:?Use a verified registry digest}
+    user: 10001:10001
+    tmpfs: ['/tmp:uid=10001,gid=10001,mode=0700,size=128m']
+    networks: [edge, database]
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SERVER_FORWARD_HEADERS_STRATEGY: native
+      SERVER_TOMCAT_REMOTEIP_INTERNAL_PROXIES: 172.30.251.2/32
+      SERVER_TOMCAT_REMOTEIP_REMOTE_IP_HEADER: X-Forwarded-For
+      APP_MAIL_RECOVERY_RESERVE: ${MAIL_RECOVERY_RESERVE:-10}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/finance?sslmode=verify-full&sslrootcert=/run/certificates/ca.crt
+      APP_FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:?}
+      APP_API_PUBLIC_URL: https://${API_HOST:?}
+      APP_DELETION_MANIFEST_DIR: /var/lib/finance/deletion-manifest
+      APP_MAIL_FROM: ${MAIL_FROM:?Verified sender}
+      APP_MAIL_DAILY_CAP: ${MAIL_DAILY_CAP:-90}
+      APP_OPTIONAL_MAIL_DAILY_CAP: ${OPTIONAL_MAIL_DAILY_CAP:-40}
+      APP_STORAGE_ENDPOINT: ${STORAGE_ENDPOINT:?Private temporary-object provider endpoint}
+      APP_STORAGE_BUCKET: ${STORAGE_BUCKET:?}
+      APP_REGISTRATION_OPEN: ${REGISTRATION_OPEN:-false}
+      JAVA_TOOL_OPTIONS: -Xms128m -Xmx768m -XX:MaxDirectMemorySize=128m
+    volumes:
+      - ${SECRETS_ROOT}/runtime:/run/secrets:ro
+      - ${SECRETS_ROOT}/db-trust:/run/certificates:ro
+      - ${MANIFEST_ROOT:?Independently recovered current manifest}:/var/lib/finance/deletion-manifest
+      - ${DATA_ROOT}/logs:/var/log/finance
+    depends_on: {postgres: {condition: service_healthy}}
+    mem_limit: 1536m
+    stop_grace_period: 45s
+  migrate:
+    <<: *runtime
+    profiles: [tools]
+    restart: 'no'
+    image: ${API_IMAGE:?}
+    user: 10001:10001
+    tmpfs: ['/tmp:uid=10001,gid=10001,mode=0700']
+    networks: [database]
+    entrypoint: [java, -Dloader.main=com.tracker.finance.config.DatabaseMigrations, -cp, /app/app.jar, org.springframework.boot.loader.launch.PropertiesLauncher]
+    environment:
+      APP_MIGRATION_ENV: prod
+      APP_MIGRATION_URL: jdbc:postgresql://postgres:5432/finance?sslmode=verify-full&sslrootcert=/run/certificates/ca.crt
+      APP_MIGRATION_USER_FILE: /run/migration/username
+      APP_MIGRATION_PASSWORD_FILE: /run/migration/password
+      JAVA_TOOL_OPTIONS: -Xmx256m
+    volumes:
+      - ${SECRETS_ROOT}/migration:/run/migration:ro
+      - ${SECRETS_ROOT}/db-trust:/run/certificates:ro
+  proxy:
+    <<: *runtime
+    image: ${CADDY_IMAGE:?Use infra/images.json digest}
+    user: 10001:10001
+    cap_add: [NET_BIND_SERVICE]
+    tmpfs: ['/tmp:uid=10001,gid=10001,mode=0700']
+    ports: ['80:80', '443:443']
+    networks:
+      edge:
+        ipv4_address: 172.30.251.2
+    environment: {API_HOST: '${API_HOST:?}', ACME_EMAIL: '${ACME_EMAIL:?}'}
+    volumes:
+      - ./Caddyfile.prod:/etc/caddy/Caddyfile:ro
+      - ${DATA_ROOT}/caddy-data:/data
+      - ${DATA_ROOT}/caddy-config:/config
+      - ${DATA_ROOT}/logs:/var/log/finance
+    mem_limit: 128m
+networks:
+  edge:
+    ipam:
+      config: [{subnet: 172.30.251.0/24, ip_range: 172.30.251.128/25}]
+  database: {internal: true}

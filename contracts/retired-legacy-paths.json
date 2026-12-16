@@ -1,0 +1,17 @@
+[
+  "/",
+  "/api/analytics/forecast",
+  "/api/analytics/monthly-summary",
+  "/api/auth/login",
+  "/api/auth/register",
+  "/api/budgets",
+  "/api/budgets/{id}",
+  "/api/profile/delete",
+  "/api/profile/me",
+  "/api/profile/update",
+  "/api/recurring-expenses",
+  "/api/recurring-expenses/{id}",
+  "/api/test",
+  "/api/transactions",
+  "/api/transactions/{id}"
+]

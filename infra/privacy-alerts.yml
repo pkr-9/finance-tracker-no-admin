@@ -1,0 +1,24 @@
+# Load and route these rules in M19. Rule presence alone does not prove alert delivery.
+groups:
+  - name: finance-privacy
+    rules:
+      - alert: PrivacyPurgeDeadlineApproaching
+        expr: privacy_purge_deadlines_approaching > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: A privacy purge is due within 24 hours
+          description: Inspect the durable privacy queues, provider availability and independent manifest. Do not mark a failed purge complete.
+      - alert: PrivacyPurgeOverdue
+        expr: privacy_purge_overdue_seconds > 0
+        labels:
+          severity: critical
+        annotations:
+          summary: A privacy purge has missed its deadline
+      - alert: PrivacyMaintenanceFailed
+        expr: increase(privacy_maintenance_failures_total[10m]) > 0 or increase(privacy_restore_failures_total[10m]) > 0 or increase(privacy_purge_failures_total[10m]) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: Privacy cleanup or restore needs operator attention

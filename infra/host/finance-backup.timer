@@ -1,0 +1,9 @@
+[Unit]
+Description=Scheduled finance backup
+[Timer]
+OnCalendar=*-*-* 00,12:10:00
+Unit=finance@backup.service
+Persistent=true
+AccuracySec=15s
+[Install]
+WantedBy=timers.target

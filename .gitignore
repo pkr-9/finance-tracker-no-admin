@@ -1,0 +1,16 @@
+.settings/
+.tools/
+.artifacts/
+.local/
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+production.env
+secrets/
+*.pgpass
+*.key
+*.pem
+*.p12
+*.dump

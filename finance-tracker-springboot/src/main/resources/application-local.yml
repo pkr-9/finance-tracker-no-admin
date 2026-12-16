@@ -1,0 +1,42 @@
+# Run infra/init-local.ps1 first. These services are local-only.
+server:
+  address: 127.0.0.1
+spring:
+  config:
+    import: configtree:${APP_LOCAL_SECRETS_DIR}/
+  datasource:
+    url: jdbc:postgresql://127.0.0.1:54329/finance_local
+    username: finance_local
+    password: local-synthetic-only
+  mail:
+    host: 127.0.0.1
+    port: 1025
+app:
+  registration-open: true
+  platform:
+    environment: local
+  cors:
+    allowed-origins: http://localhost:5173
+  providers:
+    enabled: true
+  jobs:
+    enabled: true
+  hmac-key-file: ${APP_LOCAL_SECRETS_DIR}/hmac.key
+  object-key-file: ${APP_LOCAL_SECRETS_DIR}/object-keys.properties
+  privacy:
+    enabled: true
+    startup-reconcile: true
+    key-file: ${APP_LOCAL_SECRETS_DIR}/deletion-keys.properties
+    manifest-dir: ${APP_LOCAL_MANIFEST_DIR:${APP_LOCAL_SECRETS_DIR}/../deletion-manifest}
+  support:
+    key-file: ${APP_LOCAL_SECRETS_DIR}/support-keys.properties
+  mail:
+    transport: smtp
+    from: finance-local@example.invalid
+    daily-cap: 90
+    optional-daily-cap: 40
+  storage:
+    endpoint: http://127.0.0.1:9099
+    region: us-east-1
+    bucket: finance-local
+    credentials-file: ${APP_LOCAL_SECRETS_DIR}/storage.properties

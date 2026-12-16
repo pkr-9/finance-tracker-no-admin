@@ -1,0 +1,78 @@
+services:
+  prometheus:
+    image: ${PROMETHEUS_IMAGE:?}
+    profiles: [monitoring]
+    user: 10001:10001
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+    network_mode: service:api
+    command: [--config.file=/etc/prometheus/prometheus.yml, --storage.tsdb.path=/prometheus, --storage.tsdb.retention.time=90d, --storage.tsdb.retention.size=512MB, --web.listen-address=127.0.0.1:9091]
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/operations.yml:/etc/prometheus/operations.yml:ro
+      - ./privacy-alerts.yml:/etc/prometheus/privacy.yml:ro
+      - type: volume
+        source: metrics
+        target: /prometheus
+        volume: {nocopy: true}
+    mem_limit: 256m
+    logging: {driver: local, options: {max-size: 5m, max-file: '2'}}
+  alertmanager:
+    image: ${ALERTMANAGER_IMAGE:?}
+    profiles: [monitoring]
+    user: 10001:10001
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+    network_mode: service:api
+    command: [--config.file=/etc/alertmanager/alertmanager.yml, --storage.path=/alertmanager, --web.listen-address=127.0.0.1:9093, --cluster.listen-address=]
+    volumes:
+      - ./monitoring/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - type: volume
+        source: alerts
+        target: /alertmanager
+        volume: {nocopy: true}
+    mem_limit: 96m
+    logging: {driver: local, options: {max-size: 5m, max-file: '2'}}
+  collector:
+    image: ${TOOLS_IMAGE:?}
+    profiles: [monitoring]
+    user: 10001:10001
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+    network_mode: service:api
+    entrypoint: [python3, /app/agent.py]
+    volumes:
+      - ./monitoring/agent.py:/app/agent.py:ro
+      - ${PFT_CONTEXT}/telemetry:/input:ro
+      - logs:/logs
+      - alert-receipts:/state
+    mem_limit: 64m
+    logging: {driver: local, options: {max-size: 5m, max-file: '2'}}
+  probe:
+    image: ${TOOLS_IMAGE:?}
+    profiles: [monitoring]
+    user: 10001:10001
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+    entrypoint: [python3, /app/agent.py]
+    environment: {MODE: probe}
+    networks: [edge]
+    volumes:
+      - ./monitoring/agent.py:/app/agent.py:ro
+      - ${PFT_CONTEXT}/browser-ca.crt:/trust/ca.crt:ro
+      - probe-history:/state
+    mem_limit: 64m
+    logging: {driver: local, options: {max-size: 5m, max-file: '2'}}
+volumes:
+  metrics: {external: true, name: '${PFT_PROJECT}_metrics'}
+  alerts: {external: true, name: '${PFT_PROJECT}_alerts'}
+  alert-receipts: {external: true, name: '${PFT_PROJECT}_alert-receipts'}
+  probe-history: {external: true, name: '${PFT_PROJECT}_probe-history'}

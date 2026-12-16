@@ -1,0 +1,9 @@
+[Unit]
+Description=Scheduled finance probe
+[Timer]
+OnCalendar=*-*-* *:00/2:00
+Unit=finance-probe.service
+Persistent=true
+AccuracySec=15s
+[Install]
+WantedBy=timers.target

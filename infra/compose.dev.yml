@@ -1,0 +1,37 @@
+name: finance-tracker-local
+services:
+  postgres:
+    image: postgres@sha256:266d3c257594e195b309ae9d1805e54c788f1d7b375f56bf6c367aac6c917e7b
+    environment:
+      POSTGRES_DB: finance_local
+      POSTGRES_USER: finance_local
+      POSTGRES_PASSWORD: local-synthetic-only
+    ports: ["127.0.0.1:54329:5432"]
+    volumes: ["postgres-data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U finance_local -d finance_local"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 512m
+  mailpit:
+    image: axllent/mailpit@sha256:030f06031ce5c60913ac9363da1ab0d4be6fd2a78147dd0e1ca0fcac665d6b34
+    ports: ["127.0.0.1:1025:1025", "127.0.0.1:8025:8025"]
+    environment:
+      MP_MAX_MESSAGES: 100
+      MP_DATABASE: /data/mailpit.db
+    volumes: ["mailpit-data:/data"]
+    mem_limit: 128m
+  s3mock:
+    image: adobe/s3mock@sha256:cd49108c0094bc3f420b24bff354073032a9ec1a6f4cc89f8e8f483a308cf99e
+    environment:
+      initialBuckets: finance-local
+      root: /data
+      retainFilesOnExit: "true"
+    ports: ["127.0.0.1:9099:9090"]
+    volumes: ["objects-data:/data"]
+    mem_limit: 768m
+volumes:
+  postgres-data:
+  mailpit-data:
+  objects-data:

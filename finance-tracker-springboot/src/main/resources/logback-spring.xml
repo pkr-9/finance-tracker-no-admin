@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+    <springProfile name="!prod">
+        <include resource="org/springframework/boot/logging/logback/console-appender.xml"/>
+        <root level="INFO"><appender-ref ref="CONSOLE"/></root>
+    </springProfile>
+    <springProfile name="prod">
+        <springProperty scope="context" name="PRIVACY_LOG_DIR" source="app.log-directory" defaultValue="/var/log/finance"/>
+        <appender name="RETAINED" class="ch.qos.logback.core.rolling.RollingFileAppender">
+            <file>${PRIVACY_LOG_DIR}/application.log</file>
+            <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+                <fileNamePattern>${PRIVACY_LOG_DIR}/application.%d{yyyy-MM-dd,UTC}.%i.log.gz</fileNamePattern>
+                <maxFileSize>10MB</maxFileSize>
+                <!-- Current UTC day plus 29 archived days stays within the 30-day ceiling. -->
+                <maxHistory>29</maxHistory>
+                <totalSizeCap>512MB</totalSizeCap>
+                <cleanHistoryOnStart>true</cleanHistoryOnStart>
+            </rollingPolicy>
+            <encoder><pattern>${FILE_LOG_PATTERN}</pattern></encoder>
+        </appender>
+        <root level="INFO"><appender-ref ref="RETAINED"/></root>
+    </springProfile>
+</configuration>

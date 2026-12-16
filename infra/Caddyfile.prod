@@ -1,0 +1,67 @@
+{
+  admin off
+  email {$ACME_EMAIL}
+  log default {
+    output file /var/log/finance/caddy.log {
+      roll_size 10MiB
+      roll_keep 10
+      roll_keep_for 720h
+    }
+    format filter {
+      wrap json
+      fields {
+        request delete
+        resp_headers delete
+      }
+    }
+  }
+}
+{$API_HOST} {
+  header {
+    -Server
+    Strict-Transport-Security "max-age=31536000"
+    Cache-Control "no-store"
+    X-Content-Type-Options nosniff
+    Referrer-Policy no-referrer
+  }
+  @api {
+    path /api/v1/*
+    remote_ip {$TESTER_IP}
+  }
+
+  handle @api {
+    request_body {
+      max_size 6MB
+    }
+    reverse_proxy api:8080 {
+      health_uri /api/v1/service-info
+      health_interval 5s
+      health_timeout 3s
+      fail_duration 10s
+      transport http {
+        response_header_timeout 30s
+      }
+      # Only the direct connection supplies the rate-limit address.
+      header_up -Forwarded
+      header_up X-Forwarded-For {http.request.remote.host}
+      header_up -X-Real-IP
+    }
+  }
+  handle {
+    respond 404
+  }
+}
+
+{$APP_HOST} {
+  header {
+    -Server
+    Strict-Transport-Security "max-age=31536000"
+  }
+  @tester remote_ip {$TESTER_IP}
+  handle @tester {
+    reverse_proxy frontend:8080
+  }
+  handle {
+    respond 404
+  }
+}

@@ -1,0 +1,68 @@
+groups:
+  - name: finance-operations
+    rules:
+      - alert: ExternalServiceUnavailable
+        expr: finance_probe_success == 0 or up{job="external-probe"} == 0
+        for: 2m
+        labels: {severity: critical}
+        annotations: {summary: 'Frontend or API HTTPS probe failed; inspect proxy and readiness.'}
+      - alert: PrivateMetricsUnavailable
+        expr: up{job="api"} == 0 or up{job="operations"} == 0
+        for: 2m
+        labels: {severity: critical}
+      - alert: ApiErrors
+        expr: (sum(rate(http_server_requests_seconds_count{status=~"5.."}[5m])) / sum(rate(http_server_requests_seconds_count[5m])) > 0.02 and sum(increase(http_server_requests_seconds_count[5m])) >= 20) or sum(increase(http_server_requests_seconds_count{status=~"5.."}[5m])) >= 5
+        labels: {severity: warning}
+      - alert: ApiLatency
+        expr: histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket[5m]))) > 1 and sum(increase(http_server_requests_seconds_count[5m])) >= 20
+        for: 10m
+        labels: {severity: warning}
+      - alert: ConnectionPoolSaturated
+        expr: hikaricp_connections_active / hikaricp_connections_max > 0.8 or hikaricp_connections_pending > 0
+        for: 5m
+        labels: {severity: warning}
+      - alert: JobsNeedAttention
+        expr: platform_jobs_failed > 0 or platform_outbox_oldest_seconds > 300 or platform_jobs_oldest_seconds > 300
+        labels: {severity: warning}
+      - alert: BackupStale
+        expr: time() - finance_backup_last_success_seconds > 64800
+        labels: {severity: warning}
+      - alert: ImportProcessingSlow
+        expr: platform_job_duration_seconds_max{type=~"IMPORT.*"} > 60
+        labels: {severity: warning}
+      - alert: JvmMemoryPressure
+        expr: sum(jvm_memory_used_bytes{area="heap"}) / sum(jvm_memory_max_bytes{area="heap"}) > 0.85
+        for: 5m
+        labels: {severity: warning}
+      - alert: BackupRpoExceeded
+        expr: time() - finance_backup_last_success_seconds > 86400
+        labels: {severity: critical}
+      - alert: BackupRetentionUnverified
+        expr: time() - finance_retention_last_success_seconds > 86400
+        labels: {severity: critical}
+      - alert: LogRetentionFailed
+        expr: finance_log_cleanup_success == 0 or finance_log_oldest_seconds >= 2592000
+        labels: {severity: critical}
+      - alert: DataDiskWarning
+        expr: finance_data_disk_used_ratio > 0.7
+        for: 5m
+        labels: {severity: warning}
+      - alert: DataDiskCritical
+        expr: finance_data_disk_used_ratio > 0.85
+        labels: {severity: critical}
+      - alert: BudgetInputsMissing
+        expr: finance_budget_verified == 0
+        labels: {severity: warning}
+      - alert: BudgetOrQuotaWarning
+        expr: finance_budget_forecast_ratio >= 0.7 or finance_quota_forecast_ratio >= 0.7
+        labels: {severity: warning}
+      - alert: BudgetOrQuotaCritical
+        expr: finance_budget_forecast_ratio >= 0.9 or finance_quota_forecast_ratio >= 0.9
+        labels: {severity: critical}
+      - alert: OperationsCollectorStale
+        expr: time() - finance_operations_collected_seconds > 60
+        labels: {severity: critical}
+      - alert: OperationsCollectionFailed
+        expr: finance_operations_collection_failed > 0 or absent(finance_operations_collected_seconds{job="external-probe"}) or absent(finance_operations_collected_seconds{job="operations"})
+        for: 1m
+        labels: {severity: critical}

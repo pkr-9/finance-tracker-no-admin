@@ -1,0 +1,9 @@
+[Unit]
+Description=Scheduled finance prune
+[Timer]
+OnCalendar=*-*-* 03:30:00
+Unit=finance@prune.service
+Persistent=true
+AccuracySec=15s
+[Install]
+WantedBy=timers.target

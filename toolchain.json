@@ -1,0 +1,7 @@
+{
+  "node": "26.14.0",
+  "npm": "11.21.3",
+  "java": "21",
+  "javaDistribution": "temurin",
+  "maven": "3.10.2"
+}

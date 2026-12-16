@@ -1,0 +1,1013 @@
+{
+  "description": "Design inventory only; not implemented capabilities. See openapi.json for the running API.",
+  "operations": [
+    {
+      "id": "AUTH-CSRF",
+      "method": "GET",
+      "owner": "M04",
+      "path": "/api/v1/auth/csrf",
+      "status": "planned"
+    },
+    {
+      "id": "AUTH-REGISTER",
+      "method": "POST",
+      "owner": "M04",
+      "path": "/api/v1/auth/register",
+      "status": "planned"
+    },
+    {
+      "id": "AUTH-LOGIN",
+      "method": "POST",
+      "owner": "M04",
+      "path": "/api/v1/auth/login",
+      "status": "planned"
+    },
+    {
+      "id": "AUTH-ME",
+      "method": "GET",
+      "owner": "M04",
+      "path": "/api/v1/auth/session",
+      "status": "planned"
+    },
+    {
+      "id": "AUTH-LOGOUT",
+      "method": "POST",
+      "owner": "M04",
+      "path": "/api/v1/auth/logout",
+      "status": "planned"
+    },
+    {
+      "id": "AUTH-RECOVER",
+      "method": "POST",
+      "owner": "M04",
+      "path": "/api/v1/auth/password-recovery",
+      "status": "planned"
+    },
+    {
+      "id": "AUTH-RESET",
+      "method": "POST",
+      "owner": "M04",
+      "path": "/api/v1/auth/password-reset",
+      "status": "planned"
+    },
+    {
+      "id": "AUTH-VERIFY",
+      "method": "POST",
+      "owner": "M04",
+      "path": "/api/v1/auth/email-verification",
+      "status": "planned"
+    },
+    {
+      "id": "AUTH-RESEND",
+      "method": "POST",
+      "owner": "M04",
+      "path": "/api/v1/auth/email-verification/resend",
+      "status": "planned"
+    },
+    {
+      "id": "AUTH-REAUTH",
+      "method": "POST",
+      "owner": "M04",
+      "path": "/api/v1/auth/reauthentication",
+      "status": "planned"
+    },
+    {
+      "id": "AUTH-SESSIONS",
+      "method": "GET",
+      "owner": "M04",
+      "path": "/api/v1/auth/sessions",
+      "status": "planned"
+    },
+    {
+      "id": "AUTH-REVOKE",
+      "method": "DELETE",
+      "owner": "M04",
+      "path": "/api/v1/auth/sessions/{sessionId}",
+      "status": "planned"
+    },
+    {
+      "id": "AUTH-REVOKE-OTHERS",
+      "method": "POST",
+      "owner": "M04",
+      "path": "/api/v1/auth/sessions/revoke-others",
+      "status": "planned"
+    },
+    {
+      "id": "AUTH-PASSWORD",
+      "method": "POST",
+      "owner": "M04",
+      "path": "/api/v1/auth/password-change",
+      "status": "planned"
+    },
+    {
+      "id": "AUTH-EMAIL-START",
+      "method": "POST",
+      "owner": "M04",
+      "path": "/api/v1/auth/email-change",
+      "status": "planned"
+    },
+    {
+      "id": "AUTH-EMAIL-CONFIRM",
+      "method": "POST",
+      "owner": "M04",
+      "path": "/api/v1/auth/email-change/confirm",
+      "status": "planned"
+    },
+    {
+      "id": "PROFILE-GET",
+      "method": "GET",
+      "owner": "M04",
+      "path": "/api/v1/profile",
+      "status": "planned"
+    },
+    {
+      "id": "PROFILE-UPDATE",
+      "method": "PATCH",
+      "owner": "M04",
+      "path": "/api/v1/profile",
+      "status": "planned"
+    },
+    {
+      "id": "SERVICE-INFO",
+      "method": "GET",
+      "owner": "M02",
+      "path": "/api/v1/service-info",
+      "status": "planned"
+    },
+    {
+      "id": "SUPPORT-CREATE",
+      "method": "POST",
+      "owner": "M17",
+      "path": "/api/v1/support-requests",
+      "status": "planned"
+    },
+    {
+      "id": "PRIVACY-PREVIEW",
+      "method": "GET",
+      "owner": "M18",
+      "path": "/api/v1/account-deletion-preview",
+      "status": "planned"
+    },
+    {
+      "id": "PRIVACY-STATUS",
+      "method": "POST",
+      "owner": "M18",
+      "path": "/api/v1/account-deletion-status",
+      "status": "planned"
+    },
+    {
+      "id": "PRIVACY-DELETE",
+      "method": "POST",
+      "owner": "M18",
+      "path": "/api/v1/account-deletion-requests",
+      "status": "planned"
+    },
+    {
+      "id": "WS-LIST",
+      "method": "GET",
+      "owner": "M05",
+      "path": "/api/v1/workspaces",
+      "status": "planned"
+    },
+    {
+      "id": "WS-CREATE",
+      "method": "POST",
+      "owner": "M05",
+      "path": "/api/v1/workspaces",
+      "status": "planned"
+    },
+    {
+      "id": "WS-GET",
+      "method": "GET",
+      "owner": "M05",
+      "path": "/api/v1/workspaces/{w}",
+      "status": "planned"
+    },
+    {
+      "id": "WS-UPDATE",
+      "method": "PATCH",
+      "owner": "M05",
+      "path": "/api/v1/workspaces/{w}",
+      "status": "planned"
+    },
+    {
+      "id": "WS-CLOSE",
+      "method": "POST",
+      "owner": "M18",
+      "path": "/api/v1/workspaces/{w}/closure",
+      "status": "planned"
+    },
+    {
+      "id": "MEMBER-LIST",
+      "method": "GET",
+      "owner": "M05",
+      "path": "/api/v1/workspaces/{w}/members",
+      "status": "planned"
+    },
+    {
+      "id": "INVITE-CREATE",
+      "method": "POST",
+      "owner": "M05",
+      "path": "/api/v1/workspaces/{w}/invitations",
+      "status": "planned"
+    },
+    {
+      "id": "INVITE-LIST",
+      "method": "GET",
+      "owner": "M05",
+      "path": "/api/v1/workspaces/{w}/invitations",
+      "status": "planned"
+    },
+    {
+      "id": "INVITE-REVOKE",
+      "method": "DELETE",
+      "owner": "M05",
+      "path": "/api/v1/workspaces/{w}/invitations/{id}",
+      "status": "planned"
+    },
+    {
+      "id": "INVITE-RESOLVE",
+      "method": "POST",
+      "owner": "M05",
+      "path": "/api/v1/invitations/resolve",
+      "status": "planned"
+    },
+    {
+      "id": "INVITE-ACCEPT",
+      "method": "POST",
+      "owner": "M05",
+      "path": "/api/v1/invitations/acceptance",
+      "status": "planned"
+    },
+    {
+      "id": "MEMBER-REMOVE",
+      "method": "POST",
+      "owner": "M12",
+      "path": "/api/v1/workspaces/{w}/members/{userId}/removal",
+      "status": "planned"
+    },
+    {
+      "id": "MEMBER-LEAVE",
+      "method": "POST",
+      "owner": "M12",
+      "path": "/api/v1/workspaces/{w}/departure",
+      "status": "planned"
+    },
+    {
+      "id": "MEMBER-STATEMENT",
+      "method": "GET",
+      "owner": "M12",
+      "path": "/api/v1/workspaces/{w}/my-departure-statement",
+      "status": "planned"
+    },
+    {
+      "id": "OWNER-TRANSFER",
+      "method": "POST",
+      "owner": "M05",
+      "path": "/api/v1/workspaces/{w}/ownership-transfer",
+      "status": "planned"
+    },
+    {
+      "id": "DEPENDENT-CREATE",
+      "method": "POST",
+      "owner": "M05",
+      "path": "/api/v1/workspaces/{w}/dependents",
+      "status": "planned"
+    },
+    {
+      "id": "DEPENDENT-UPDATE",
+      "method": "PATCH",
+      "owner": "M05",
+      "path": "/api/v1/workspaces/{w}/dependents/{id}",
+      "status": "planned"
+    },
+    {
+      "id": "DEPENDENT-ARCHIVE",
+      "method": "DELETE",
+      "owner": "M05",
+      "path": "/api/v1/workspaces/{w}/dependents/{id}",
+      "status": "planned"
+    },
+    {
+      "id": "HISTORY-LIST",
+      "method": "GET",
+      "owner": "M12",
+      "path": "/api/v1/workspaces/{w}/history",
+      "status": "planned"
+    },
+    {
+      "id": "ACCOUNT-LIST",
+      "method": "GET",
+      "owner": "M06",
+      "path": "/api/v1/workspaces/{w}/accounts",
+      "status": "planned"
+    },
+    {
+      "id": "ACCOUNT-CREATE",
+      "method": "POST",
+      "owner": "M06",
+      "path": "/api/v1/workspaces/{w}/accounts",
+      "status": "planned"
+    },
+    {
+      "id": "ACCOUNT-GET",
+      "method": "GET",
+      "owner": "M06",
+      "path": "/api/v1/workspaces/{w}/accounts/{id}",
+      "status": "planned"
+    },
+    {
+      "id": "ACCOUNT-UPDATE",
+      "method": "PATCH",
+      "owner": "M06",
+      "path": "/api/v1/workspaces/{w}/accounts/{id}",
+      "status": "planned"
+    },
+    {
+      "id": "ACCOUNT-OPENING",
+      "method": "POST",
+      "owner": "M06",
+      "path": "/api/v1/workspaces/{w}/accounts/{id}/opening-correction",
+      "status": "planned"
+    },
+    {
+      "id": "RECONCILE-PREVIEW",
+      "method": "POST",
+      "owner": "M07",
+      "path": "/api/v1/workspaces/{w}/accounts/{id}/reconciliation-preview",
+      "status": "planned"
+    },
+    {
+      "id": "RECONCILE-CREATE",
+      "method": "POST",
+      "owner": "M07",
+      "path": "/api/v1/workspaces/{w}/accounts/{id}/reconciliations",
+      "status": "planned"
+    },
+    {
+      "id": "CATEGORY-LIST",
+      "method": "GET",
+      "owner": "M06",
+      "path": "/api/v1/workspaces/{w}/categories",
+      "status": "planned"
+    },
+    {
+      "id": "CATEGORY-CREATE",
+      "method": "POST",
+      "owner": "M06",
+      "path": "/api/v1/workspaces/{w}/categories",
+      "status": "planned"
+    },
+    {
+      "id": "CATEGORY-UPDATE",
+      "method": "PATCH",
+      "owner": "M06",
+      "path": "/api/v1/workspaces/{w}/categories/{id}",
+      "status": "planned"
+    },
+    {
+      "id": "TX-LIST",
+      "method": "GET",
+      "owner": "M07",
+      "path": "/api/v1/workspaces/{w}/transactions",
+      "status": "planned"
+    },
+    {
+      "id": "TX-GET",
+      "method": "GET",
+      "owner": "M07",
+      "path": "/api/v1/workspaces/{w}/transactions/{id}",
+      "status": "planned"
+    },
+    {
+      "id": "TX-CREATE",
+      "method": "POST",
+      "owner": "M07",
+      "path": "/api/v1/workspaces/{w}/transactions",
+      "status": "planned"
+    },
+    {
+      "id": "TX-UPDATE",
+      "method": "PATCH",
+      "owner": "M07",
+      "path": "/api/v1/workspaces/{w}/transactions/{id}",
+      "status": "planned"
+    },
+    {
+      "id": "TX-VOID-PREVIEW",
+      "method": "POST",
+      "owner": "M07",
+      "path": "/api/v1/workspaces/{w}/transactions/{id}/void-preview",
+      "status": "planned"
+    },
+    {
+      "id": "TX-VOID",
+      "method": "POST",
+      "owner": "M07",
+      "path": "/api/v1/workspaces/{w}/transactions/{id}/void",
+      "status": "planned"
+    },
+    {
+      "id": "TX-HISTORY",
+      "method": "GET",
+      "owner": "M07",
+      "path": "/api/v1/workspaces/{w}/transactions/{id}/history",
+      "status": "planned"
+    },
+    {
+      "id": "REFUND-CREATE",
+      "method": "POST",
+      "owner": "M07",
+      "path": "/api/v1/workspaces/{w}/transactions/{id}/refunds",
+      "status": "planned"
+    },
+    {
+      "id": "TRANSFER-CREATE",
+      "method": "POST",
+      "owner": "M07",
+      "path": "/api/v1/workspaces/{w}/transfers",
+      "status": "planned"
+    },
+    {
+      "id": "TRANSFER-UPDATE",
+      "method": "PATCH",
+      "owner": "M07",
+      "path": "/api/v1/workspaces/{w}/transfers/{id}",
+      "status": "planned"
+    },
+    {
+      "id": "OWNED-TRANSFER-CREATE",
+      "method": "POST",
+      "owner": "M07",
+      "path": "/api/v1/owned-area-transfers",
+      "status": "planned"
+    },
+    {
+      "id": "OWNED-TRANSFER-UPDATE",
+      "method": "PATCH",
+      "owner": "M07",
+      "path": "/api/v1/owned-area-transfers/{id}",
+      "status": "planned"
+    },
+    {
+      "id": "OWNED-TRANSFER-VOID",
+      "method": "POST",
+      "owner": "M07",
+      "path": "/api/v1/owned-area-transfers/{id}/void",
+      "status": "planned"
+    },
+    {
+      "id": "OWNED-TRANSFER-GET",
+      "method": "GET",
+      "owner": "M07",
+      "path": "/api/v1/owned-area-transfers/{id}",
+      "status": "planned"
+    },
+    {
+      "id": "BUDGET-LIST",
+      "method": "GET",
+      "owner": "M09",
+      "path": "/api/v1/workspaces/{w}/budgets?month=YYYY-MM",
+      "status": "planned"
+    },
+    {
+      "id": "BUDGET-CREATE",
+      "method": "POST",
+      "owner": "M09",
+      "path": "/api/v1/workspaces/{w}/budgets",
+      "status": "planned"
+    },
+    {
+      "id": "BUDGET-UPDATE",
+      "method": "PATCH",
+      "owner": "M09",
+      "path": "/api/v1/workspaces/{w}/budgets/{id}",
+      "status": "planned"
+    },
+    {
+      "id": "BUDGET-DELETE",
+      "method": "DELETE",
+      "owner": "M09",
+      "path": "/api/v1/workspaces/{w}/budgets/{id}",
+      "status": "planned"
+    },
+    {
+      "id": "REPORT-SUMMARY",
+      "method": "GET",
+      "owner": "M08",
+      "path": "/api/v1/workspaces/{w}/reports/summary",
+      "status": "planned"
+    },
+    {
+      "id": "REPORT-CATEGORIES",
+      "method": "GET",
+      "owner": "M08",
+      "path": "/api/v1/workspaces/{w}/reports/categories",
+      "status": "planned"
+    },
+    {
+      "id": "REPORT-TRENDS",
+      "method": "GET",
+      "owner": "M08",
+      "path": "/api/v1/workspaces/{w}/reports/trends",
+      "status": "planned"
+    },
+    {
+      "id": "REPORT-OVERVIEW",
+      "method": "GET",
+      "owner": "M08",
+      "path": "/api/v1/reports/overview",
+      "status": "planned"
+    },
+    {
+      "id": "HOUSE-SPLIT-PREVIEW",
+      "method": "POST",
+      "owner": "M11",
+      "path": "/api/v1/workspaces/{w}/household/split-preview",
+      "status": "planned"
+    },
+    {
+      "id": "HOUSE-EXPENSE-CREATE",
+      "method": "POST",
+      "owner": "M11",
+      "path": "/api/v1/workspaces/{w}/household/expenses",
+      "status": "planned"
+    },
+    {
+      "id": "HOUSE-EXPENSE-UPDATE",
+      "method": "PATCH",
+      "owner": "M11",
+      "path": "/api/v1/workspaces/{w}/household/expenses/{id}",
+      "status": "planned"
+    },
+    {
+      "id": "HOUSE-BALANCES",
+      "method": "GET",
+      "owner": "M11",
+      "path": "/api/v1/workspaces/{w}/household/balances",
+      "status": "planned"
+    },
+    {
+      "id": "HOUSE-FUNDING-GET",
+      "method": "GET",
+      "owner": "M11",
+      "path": "/api/v1/workspaces/{w}/household/events/{id}/my-funding",
+      "status": "planned"
+    },
+    {
+      "id": "HOUSE-FUNDING-LINK",
+      "method": "POST",
+      "owner": "M11",
+      "path": "/api/v1/workspaces/{w}/household/events/{id}/my-funding",
+      "status": "planned"
+    },
+    {
+      "id": "HOUSE-FUNDING-UNLINK",
+      "method": "DELETE",
+      "owner": "M11",
+      "path": "/api/v1/workspaces/{w}/household/events/{id}/my-funding/{linkId}",
+      "status": "planned"
+    },
+    {
+      "id": "HOUSE-CONTRIBUTION",
+      "method": "POST",
+      "owner": "M11",
+      "path": "/api/v1/workspaces/{w}/household/contributions",
+      "status": "planned"
+    },
+    {
+      "id": "HOUSE-ALLOWANCE",
+      "method": "POST",
+      "owner": "M11",
+      "path": "/api/v1/workspaces/{w}/household/allowances",
+      "status": "planned"
+    },
+    {
+      "id": "SETTLEMENT-LIST",
+      "method": "GET",
+      "owner": "M12",
+      "path": "/api/v1/workspaces/{w}/household/settlements",
+      "status": "planned"
+    },
+    {
+      "id": "SETTLEMENT-GET",
+      "method": "GET",
+      "owner": "M12",
+      "path": "/api/v1/workspaces/{w}/household/settlements/{id}",
+      "status": "planned"
+    },
+    {
+      "id": "SETTLEMENT-CREATE",
+      "method": "POST",
+      "owner": "M12",
+      "path": "/api/v1/workspaces/{w}/household/settlements",
+      "status": "planned"
+    },
+    {
+      "id": "SETTLEMENT-CONFIRM",
+      "method": "POST",
+      "owner": "M12",
+      "path": "/api/v1/workspaces/{w}/household/settlements/{id}/confirmation",
+      "status": "planned"
+    },
+    {
+      "id": "SETTLEMENT-DISPUTE",
+      "method": "POST",
+      "owner": "M12",
+      "path": "/api/v1/workspaces/{w}/household/settlements/{id}/dispute",
+      "status": "planned"
+    },
+    {
+      "id": "SETTLEMENT-CANCEL",
+      "method": "POST",
+      "owner": "M12",
+      "path": "/api/v1/workspaces/{w}/household/settlements/{id}/cancellation",
+      "status": "planned"
+    },
+    {
+      "id": "SETTLEMENT-REVERSE",
+      "method": "POST",
+      "owner": "M12",
+      "path": "/api/v1/workspaces/{w}/household/settlements/{id}/reversal-requests",
+      "status": "planned"
+    },
+    {
+      "id": "SETTLEMENT-REVERSE-DECIDE",
+      "method": "POST",
+      "owner": "M12",
+      "path": "/api/v1/workspaces/{w}/household/settlement-reversals/{id}/decision",
+      "status": "planned"
+    },
+    {
+      "id": "CLIENT-LIST",
+      "method": "GET",
+      "owner": "M13",
+      "path": "/api/v1/workspaces/{w}/clients",
+      "status": "planned"
+    },
+    {
+      "id": "CLIENT-CREATE",
+      "method": "POST",
+      "owner": "M13",
+      "path": "/api/v1/workspaces/{w}/clients",
+      "status": "planned"
+    },
+    {
+      "id": "CLIENT-UPDATE",
+      "method": "PATCH",
+      "owner": "M13",
+      "path": "/api/v1/workspaces/{w}/clients/{id}",
+      "status": "planned"
+    },
+    {
+      "id": "INVOICE-LIST",
+      "method": "GET",
+      "owner": "M13",
+      "path": "/api/v1/workspaces/{w}/invoices",
+      "status": "planned"
+    },
+    {
+      "id": "INVOICE-CREATE",
+      "method": "POST",
+      "owner": "M13",
+      "path": "/api/v1/workspaces/{w}/invoices",
+      "status": "planned"
+    },
+    {
+      "id": "INVOICE-GET",
+      "method": "GET",
+      "owner": "M13",
+      "path": "/api/v1/workspaces/{w}/invoices/{id}",
+      "status": "planned"
+    },
+    {
+      "id": "INVOICE-UPDATE",
+      "method": "PATCH",
+      "owner": "M13",
+      "path": "/api/v1/workspaces/{w}/invoices/{id}",
+      "status": "planned"
+    },
+    {
+      "id": "INVOICE-ADJUST",
+      "method": "POST",
+      "owner": "M13",
+      "path": "/api/v1/workspaces/{w}/invoices/{id}/adjustments",
+      "status": "planned"
+    },
+    {
+      "id": "INVOICE-VOID",
+      "method": "POST",
+      "owner": "M13",
+      "path": "/api/v1/workspaces/{w}/invoices/{id}/void",
+      "status": "planned"
+    },
+    {
+      "id": "RECEIPT-CREATE",
+      "method": "POST",
+      "owner": "M13",
+      "path": "/api/v1/workspaces/{w}/receipts",
+      "status": "planned"
+    },
+    {
+      "id": "RECEIPT-ALLOCATE",
+      "method": "POST",
+      "owner": "M13",
+      "path": "/api/v1/workspaces/{w}/receipts/{eventId}/allocations",
+      "status": "planned"
+    },
+    {
+      "id": "BUSINESS-CLASSIFY",
+      "method": "PATCH",
+      "owner": "M14",
+      "path": "/api/v1/workspaces/{w}/transactions/{id}/business-classification",
+      "status": "planned"
+    },
+    {
+      "id": "CLAIM-LIST",
+      "method": "GET",
+      "owner": "M14",
+      "path": "/api/v1/workspaces/{w}/reimbursement-claims",
+      "status": "planned"
+    },
+    {
+      "id": "CLAIM-CREATE",
+      "method": "POST",
+      "owner": "M14",
+      "path": "/api/v1/workspaces/{w}/reimbursement-claims",
+      "status": "planned"
+    },
+    {
+      "id": "CLAIM-UPDATE",
+      "method": "PATCH",
+      "owner": "M14",
+      "path": "/api/v1/workspaces/{w}/reimbursement-claims/{id}",
+      "status": "planned"
+    },
+    {
+      "id": "EQUIPMENT-LIST",
+      "method": "GET",
+      "owner": "M14",
+      "path": "/api/v1/workspaces/{w}/equipment",
+      "status": "planned"
+    },
+    {
+      "id": "EQUIPMENT-CREATE",
+      "method": "POST",
+      "owner": "M14",
+      "path": "/api/v1/workspaces/{w}/equipment",
+      "status": "planned"
+    },
+    {
+      "id": "EQUIPMENT-UPDATE",
+      "method": "PATCH",
+      "owner": "M14",
+      "path": "/api/v1/workspaces/{w}/equipment/{id}",
+      "status": "planned"
+    },
+    {
+      "id": "TAX-GET",
+      "method": "GET",
+      "owner": "M14",
+      "path": "/api/v1/workspaces/{w}/tax-plans/{year}",
+      "status": "planned"
+    },
+    {
+      "id": "TAX-SAVE",
+      "method": "PUT",
+      "owner": "M14",
+      "path": "/api/v1/workspaces/{w}/tax-plans/{year}",
+      "status": "planned"
+    },
+    {
+      "id": "TAX-PAYMENT",
+      "method": "POST",
+      "owner": "M14",
+      "path": "/api/v1/workspaces/{w}/tax-plans/{year}/payments",
+      "status": "planned"
+    },
+    {
+      "id": "TAX-PAYMENT-UNLINK",
+      "method": "POST",
+      "owner": "M14",
+      "path": "/api/v1/workspaces/{w}/tax-plans/{year}/payments/{id}/unlink",
+      "status": "planned"
+    },
+    {
+      "id": "TAX-PLAN-DATE",
+      "method": "POST",
+      "owner": "M14",
+      "path": "/api/v1/workspaces/{w}/tax-plans/{year}/planned-payments",
+      "status": "planned"
+    },
+    {
+      "id": "TAX-PLAN-UPDATE",
+      "method": "PATCH",
+      "owner": "M14",
+      "path": "/api/v1/workspaces/{w}/tax-plans/{year}/planned-payments/{id}",
+      "status": "planned"
+    },
+    {
+      "id": "TAX-PLAN-DELETE",
+      "method": "DELETE",
+      "owner": "M14",
+      "path": "/api/v1/workspaces/{w}/tax-plans/{year}/planned-payments/{id}",
+      "status": "planned"
+    },
+    {
+      "id": "FREELANCE-REPORT",
+      "method": "GET",
+      "owner": "M14",
+      "path": "/api/v1/workspaces/{w}/reports/freelance",
+      "status": "planned"
+    },
+    {
+      "id": "RULE-LIST",
+      "method": "GET",
+      "owner": "M10",
+      "path": "/api/v1/workspaces/{w}/recurring-rules",
+      "status": "planned"
+    },
+    {
+      "id": "RULE-CREATE",
+      "method": "POST",
+      "owner": "M10",
+      "path": "/api/v1/workspaces/{w}/recurring-rules",
+      "status": "planned"
+    },
+    {
+      "id": "RULE-GET",
+      "method": "GET",
+      "owner": "M10",
+      "path": "/api/v1/workspaces/{w}/recurring-rules/{id}",
+      "status": "planned"
+    },
+    {
+      "id": "RULE-UPDATE",
+      "method": "PATCH",
+      "owner": "M10",
+      "path": "/api/v1/workspaces/{w}/recurring-rules/{id}",
+      "status": "planned"
+    },
+    {
+      "id": "RULE-STATE",
+      "method": "POST",
+      "owner": "M10",
+      "path": "/api/v1/workspaces/{w}/recurring-rules/{id}/state",
+      "status": "planned"
+    },
+    {
+      "id": "OCCURRENCE-LIST",
+      "method": "GET",
+      "owner": "M10",
+      "path": "/api/v1/workspaces/{w}/occurrences",
+      "status": "planned"
+    },
+    {
+      "id": "OCCURRENCE-POST",
+      "method": "POST",
+      "owner": "M10",
+      "path": "/api/v1/workspaces/{w}/occurrences/{id}/posting",
+      "status": "planned"
+    },
+    {
+      "id": "OCCURRENCE-SKIP",
+      "method": "POST",
+      "owner": "M10",
+      "path": "/api/v1/workspaces/{w}/occurrences/{id}/skip",
+      "status": "planned"
+    },
+    {
+      "id": "OCCURRENCE-RESET",
+      "method": "POST",
+      "owner": "M10",
+      "path": "/api/v1/workspaces/{w}/occurrences/{id}/outcome-reset",
+      "status": "planned"
+    },
+    {
+      "id": "NOTICE-LIST",
+      "method": "GET",
+      "owner": "M17",
+      "path": "/api/v1/notifications",
+      "status": "planned"
+    },
+    {
+      "id": "NOTICE-READ",
+      "method": "POST",
+      "owner": "M17",
+      "path": "/api/v1/notifications/{id}/read",
+      "status": "planned"
+    },
+    {
+      "id": "PREF-GET",
+      "method": "GET",
+      "owner": "M17",
+      "path": "/api/v1/notification-preferences",
+      "status": "planned"
+    },
+    {
+      "id": "PREF-UPDATE",
+      "method": "PATCH",
+      "owner": "M17",
+      "path": "/api/v1/notification-preferences",
+      "status": "planned"
+    },
+    {
+      "id": "IMPORT-CREATE",
+      "method": "POST",
+      "owner": "M15",
+      "path": "/api/v1/workspaces/{w}/imports",
+      "status": "planned"
+    },
+    {
+      "id": "IMPORT-LIST",
+      "method": "GET",
+      "owner": "M15",
+      "path": "/api/v1/workspaces/{w}/imports",
+      "status": "planned"
+    },
+    {
+      "id": "IMPORT-GET",
+      "method": "GET",
+      "owner": "M15",
+      "path": "/api/v1/workspaces/{w}/imports/{id}",
+      "status": "planned"
+    },
+    {
+      "id": "IMPORT-MAPPING",
+      "method": "PUT",
+      "owner": "M15",
+      "path": "/api/v1/workspaces/{w}/imports/{id}/mapping",
+      "status": "planned"
+    },
+    {
+      "id": "IMPORT-ROWS",
+      "method": "GET",
+      "owner": "M15",
+      "path": "/api/v1/workspaces/{w}/imports/{id}/rows",
+      "status": "planned"
+    },
+    {
+      "id": "IMPORT-DECISIONS",
+      "method": "PATCH",
+      "owner": "M15",
+      "path": "/api/v1/workspaces/{w}/imports/{id}/decisions",
+      "status": "planned"
+    },
+    {
+      "id": "IMPORT-COMMIT",
+      "method": "POST",
+      "owner": "M15",
+      "path": "/api/v1/workspaces/{w}/imports/{id}/commit",
+      "status": "planned"
+    },
+    {
+      "id": "IMPORT-CANCEL",
+      "method": "POST",
+      "owner": "M15",
+      "path": "/api/v1/workspaces/{w}/imports/{id}/cancellation",
+      "status": "planned"
+    },
+    {
+      "id": "IMPORT-UNDO-PREVIEW",
+      "method": "POST",
+      "owner": "M15",
+      "path": "/api/v1/workspaces/{w}/imports/{id}/undo-preview",
+      "status": "planned"
+    },
+    {
+      "id": "IMPORT-UNDO",
+      "method": "POST",
+      "owner": "M15",
+      "path": "/api/v1/workspaces/{w}/imports/{id}/undo",
+      "status": "planned"
+    },
+    {
+      "id": "EXPORT-CREATE",
+      "method": "POST",
+      "owner": "M16",
+      "path": "/api/v1/workspaces/{w}/exports",
+      "status": "planned"
+    },
+    {
+      "id": "EXPORT-ACCOUNT",
+      "method": "POST",
+      "owner": "M16",
+      "path": "/api/v1/account-exports",
+      "status": "planned"
+    },
+    {
+      "id": "EXPORT-GET",
+      "method": "GET",
+      "owner": "M16",
+      "path": "/api/v1/exports/{id}",
+      "status": "planned"
+    },
+    {
+      "id": "EXPORT-DOWNLOAD",
+      "method": "GET",
+      "owner": "M16",
+      "path": "/api/v1/exports/{id}/download",
+      "status": "planned"
+    }
+  ]
+}

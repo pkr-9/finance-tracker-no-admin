@@ -1,0 +1,126 @@
+{
+  "release": "0.11.0",
+  "scope": "M11 pre-launch schema transition only; inactive after the base exposes household balances",
+  "findings": [
+    {
+      "id": "response-property-one-of-added",
+      "operation": "GET",
+      "operationId": "OCCURRENCE-LIST",
+      "path": "/api/v1/workspaces/{w}/occurrences",
+      "text": "added `#/components/schemas/BasicTemplate, #/components/schemas/HouseholdTemplate` to the `items/items/template` response property `oneOf` list for the response status `200`",
+      "fingerprint": "f913d4c0474c"
+    },
+    {
+      "id": "response-property-one-of-added",
+      "operation": "POST",
+      "operationId": "OCCURRENCE-RESET",
+      "path": "/api/v1/workspaces/{w}/occurrences/{id}/outcome-reset",
+      "text": "added `#/components/schemas/BasicTemplate, #/components/schemas/HouseholdTemplate` to the `template` response property `oneOf` list for the response status `200`",
+      "fingerprint": "7f9d8fcbae71"
+    },
+    {
+      "id": "response-property-one-of-added",
+      "operation": "POST",
+      "operationId": "OCCURRENCE-POST",
+      "path": "/api/v1/workspaces/{w}/occurrences/{id}/posting",
+      "text": "added `#/components/schemas/BasicTemplate, #/components/schemas/HouseholdTemplate` to the `template` response property `oneOf` list for the response status `200`",
+      "fingerprint": "211a64056f92"
+    },
+    {
+      "id": "response-property-one-of-added",
+      "operation": "POST",
+      "operationId": "OCCURRENCE-SKIP",
+      "path": "/api/v1/workspaces/{w}/occurrences/{id}/skip",
+      "text": "added `#/components/schemas/BasicTemplate, #/components/schemas/HouseholdTemplate` to the `template` response property `oneOf` list for the response status `200`",
+      "fingerprint": "325d4f628736"
+    },
+    {
+      "id": "response-property-one-of-added",
+      "operation": "GET",
+      "operationId": "RULE-LIST",
+      "path": "/api/v1/workspaces/{w}/recurring-rules",
+      "text": "added `#/components/schemas/BasicTemplate, #/components/schemas/HouseholdTemplate` to the `items/items/template` response property `oneOf` list for the response status `200`",
+      "fingerprint": "e7a85d3f05a2"
+    },
+    {
+      "id": "request-property-type-changed",
+      "operation": "POST",
+      "operationId": "RULE-CREATE",
+      "path": "/api/v1/workspaces/{w}/recurring-rules",
+      "text": "the `dayOfMonth` request property `type/format` changed from `string, null` to `integer, null/int32`",
+      "fingerprint": "ab3f31e2c7ba"
+    },
+    {
+      "id": "request-property-type-changed",
+      "operation": "POST",
+      "operationId": "RULE-CREATE",
+      "path": "/api/v1/workspaces/{w}/recurring-rules",
+      "text": "the `interval` request property `type/format` changed from `string` to `integer/int32`",
+      "fingerprint": "262a55e6bb64"
+    },
+    {
+      "id": "response-property-one-of-added",
+      "operation": "POST",
+      "operationId": "RULE-CREATE",
+      "path": "/api/v1/workspaces/{w}/recurring-rules",
+      "text": "added `#/components/schemas/BasicTemplate, #/components/schemas/HouseholdTemplate` to the `template` response property `oneOf` list for the response status `201`",
+      "fingerprint": "9cafac0d0d33"
+    },
+    {
+      "id": "response-property-one-of-added",
+      "operation": "GET",
+      "operationId": "RULE-GET",
+      "path": "/api/v1/workspaces/{w}/recurring-rules/{id}",
+      "text": "added `#/components/schemas/BasicTemplate, #/components/schemas/HouseholdTemplate` to the `template` response property `oneOf` list for the response status `200`",
+      "fingerprint": "6527029ed0d1"
+    },
+    {
+      "id": "request-property-type-changed",
+      "operation": "PATCH",
+      "operationId": "RULE-UPDATE",
+      "path": "/api/v1/workspaces/{w}/recurring-rules/{id}",
+      "text": "the `dayOfMonth` request property `type/format` changed from `string, null` to `integer, null/int32`",
+      "fingerprint": "e60877ec62a4"
+    },
+    {
+      "id": "request-property-type-changed",
+      "operation": "PATCH",
+      "operationId": "RULE-UPDATE",
+      "path": "/api/v1/workspaces/{w}/recurring-rules/{id}",
+      "text": "the `interval` request property `type/format` changed from `string` to `integer/int32`",
+      "fingerprint": "03e0f619e7ca"
+    },
+    {
+      "id": "response-property-one-of-added",
+      "operation": "PATCH",
+      "operationId": "RULE-UPDATE",
+      "path": "/api/v1/workspaces/{w}/recurring-rules/{id}",
+      "text": "added `#/components/schemas/BasicTemplate, #/components/schemas/HouseholdTemplate` to the `template` response property `oneOf` list for the response status `200`",
+      "fingerprint": "bdafb98a8c80"
+    },
+    {
+      "id": "response-property-one-of-added",
+      "operation": "POST",
+      "operationId": "RULE-STATE",
+      "path": "/api/v1/workspaces/{w}/recurring-rules/{id}/state",
+      "text": "added `#/components/schemas/BasicTemplate, #/components/schemas/HouseholdTemplate` to the `template` response property `oneOf` list for the response status `200`",
+      "fingerprint": "0d713cdc2fd6"
+    },
+    {
+      "id": "new-required-request-property",
+      "operation": "POST",
+      "operationId": "REFUND-CREATE",
+      "path": "/api/v1/workspaces/{w}/transactions/{id}/refunds",
+      "text": "added the new required request property `householdRefund/payerReturns`",
+      "fingerprint": "f688b04d8381"
+    },
+    {
+      "id": "new-required-request-property",
+      "operation": "POST",
+      "operationId": "REFUND-CREATE",
+      "path": "/api/v1/workspaces/{w}/transactions/{id}/refunds",
+      "text": "added the new required request property `householdRefund/shareReductions`",
+      "fingerprint": "ab15b2b96235"
+    }
+  ]
+}

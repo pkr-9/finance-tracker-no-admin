@@ -1,0 +1,29 @@
+# Loaded exclusively by integration tests. No application.yml or external datasource is used.
+spring:
+  flyway:
+    enabled: false
+  datasource:
+    url: jdbc:postgresql://127.0.0.1:1/never-use-an-external-database
+    username: synthetic
+    password: synthetic
+  sql:
+    init:
+      mode: never
+  mail:
+    host: 127.0.0.1
+    port: 1
+app:
+  platform:
+    environment: test
+  providers:
+    enabled: false
+  jobs:
+    enabled: false
+  cors:
+    allowed-origins: http://localhost:4173
+logging:
+  level:
+    root: WARN
+springdoc:
+  paths-to-match: /api/v1/**
+  writer-with-order-by-keys: true

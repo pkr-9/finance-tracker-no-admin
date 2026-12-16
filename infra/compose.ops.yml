@@ -1,0 +1,40 @@
+# Include only for administrative one-shots. No service publishes a port.
+x-tool: &tool
+  profiles: [tools]
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  networks: [database]
+  tmpfs: ["/tmp:mode=1777,size=32m"]
+  logging: {driver: none}
+services:
+  backup-client:
+    <<: *tool
+    image: ${POSTGRES_IMAGE:?}
+    entrypoint: []
+    user: "0:0"
+    environment:
+      PGHOST: postgres
+      PGDATABASE: finance
+      PGUSER: finance_backup
+      PGPASSFILE: /run/backup.pgpass
+      PGSSLMODE: verify-full
+      PGSSLROOTCERT: /run/ca.crt
+      PGCONNECT_TIMEOUT: "10"
+    volumes:
+      - ${SECRETS_ROOT:?}/backup/backup.pgpass:/run/backup.pgpass:ro
+      - ${SECRETS_ROOT}/db-trust/ca.crt:/run/ca.crt:ro
+  support:
+    <<: *tool
+    image: ${API_IMAGE:?}
+    user: "10001:10001"
+    entrypoint: [java, -Dloader.main=com.tracker.finance.modules.support.infrastructure.SupportOperator, -cp, /app/app.jar, org.springframework.boot.loader.launch.PropertiesLauncher]
+    environment:
+      SUPPORT_DATABASE_URL: jdbc:postgresql://postgres:5432/finance?sslmode=verify-full&sslrootcert=/run/ca.crt
+      SUPPORT_DB_USER: ${SUPPORT_DB_USER:-unprovisioned}
+      SUPPORT_DB_PASSWORD_FILE: /run/password
+      SUPPORT_KEY_FILE: /run/support.properties
+    volumes:
+      - ${SECRETS_ROOT:?}/support/password:/run/password:ro
+      - ${SECRETS_ROOT}/db-trust/ca.crt:/run/ca.crt:ro
+      - ${SECRETS_ROOT}/runtime/support-keys.properties:/run/support.properties:ro

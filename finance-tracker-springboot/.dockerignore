@@ -1,0 +1,15 @@
+target
+.git
+.env
+.env.*
+*.log
+.classpath
+.project
+.factorypath
+.settings
+.idea
+.local
+.artifacts
+*.docx
+*.csv
+*.sql.gz

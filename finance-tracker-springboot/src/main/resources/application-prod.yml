@@ -1,0 +1,41 @@
+# Run migrations separately with credentials absent from the web process.
+spring:
+  config:
+    import: configtree:/run/secrets/
+  flyway:
+    enabled: false
+app:
+  platform:
+    environment: prod
+  registration-open: ${APP_REGISTRATION_OPEN:false}
+  frontend-origin: ${APP_FRONTEND_ORIGIN}
+  api-public-url: ${APP_API_PUBLIC_URL}
+  providers:
+    enabled: true
+  jobs:
+    enabled: true
+  hmac-key-file: /run/secrets/hmac.key
+  object-key-file: /run/secrets/object-keys.properties
+  privacy:
+    enabled: true
+    startup-reconcile: true
+    key-file: /run/secrets/deletion-keys.properties
+    manifest-dir: ${APP_DELETION_MANIFEST_DIR}
+  support:
+    key-file: /run/secrets/support-keys.properties
+  mail:
+    transport: resend
+    from: ${APP_MAIL_FROM}
+    api-key-file: /run/secrets/mail-api.key
+    daily-cap: ${APP_MAIL_DAILY_CAP:90}
+    optional-daily-cap: ${APP_OPTIONAL_MAIL_DAILY_CAP:40}
+  storage:
+    endpoint: ${APP_STORAGE_ENDPOINT}
+    bucket: ${APP_STORAGE_BUCKET}
+    region: auto
+    credentials-file: /run/secrets/storage.properties
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

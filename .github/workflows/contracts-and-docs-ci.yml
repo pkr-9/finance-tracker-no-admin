@@ -1,0 +1,49 @@
+name: Contracts and documentation CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: finance-tracker-react/.node-version
+          cache: npm
+          cache-dependency-path: finance-tracker-react/package-lock.json
+      - run: node scripts/verify-docs.mjs
+      - run: node --test scripts/contracts.test.mjs scripts/contract-changes.test.mjs scripts/audit-backend.test.mjs
+      - run: node scripts/contracts.mjs --inventory-only
+      - run: npm --prefix finance-tracker-react ci
+      - run: npm --prefix finance-tracker-react run contracts:types
+      - run: git diff --exit-code -- finance-tracker-react/src/api/generated/schema.ts
+      - name: Read the pull request base contract
+        if: github.event_name == 'pull_request'
+        id: base
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        shell: bash
+        run: |
+          mkdir -p .artifacts
+          if git cat-file -e "$BASE_SHA:contracts/openapi.json" 2>/dev/null; then
+            git show "$BASE_SHA:contracts/openapi.json" > .artifacts/base-openapi.json
+            echo 'exists=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'First contract snapshot; no previous contract to compare.'
+          fi
+      - name: Reject unplanned breaking API changes
+        if: steps.base.outputs.exists == 'true'
+        shell: bash
+        run: |
+          node scripts/contract-base.mjs .artifacts/base-openapi.json .artifacts/base-supported-openapi.json
+          docker run --rm --network none \
+            --mount "type=bind,source=$PWD,target=/work,readonly" \
+            tufin/oasdiff:v1.35.0@sha256:82b1840a77335562bb11ce95f77ad31745a0c6f3a770929333ed1c5ef466e400 \
+            breaking /work/.artifacts/base-supported-openapi.json /work/contracts/openapi.json --format json > .artifacts/contract-changes.json
+          node scripts/contract-changes.mjs .artifacts/base-supported-openapi.json contracts/openapi.json .artifacts/contract-changes.json

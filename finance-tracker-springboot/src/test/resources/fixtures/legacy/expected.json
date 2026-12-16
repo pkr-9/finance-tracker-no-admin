@@ -1,0 +1,12 @@
+{
+  "fixtureVersion": 1,
+  "synthetic": true,
+  "username": "fixture-alice",
+  "month": "2024-02",
+  "totalIncome": "1000.10",
+  "totalExpenses": "123.55",
+  "savings": "876.55",
+  "foodBudgetRemaining": "76.45",
+  "nextMonthFrom2024_01_15": ["2024-02-05", "2024-02-12", "2024-02-19", "2024-02-26", "2024-02-29"],
+  "legacyTransport": {"amount": "JSON number", "budgetRequestMonth": "YYYY-MM", "budgetResponseMonth": "YYYY-MM-01"}
+}

@@ -1,0 +1,30 @@
+// Future hosted destination. No credentials or destination are committed.
+prometheus.scrape "api" {
+  targets = [{"__address__" = "127.0.0.1:9090", "job" = "api"}]
+  metrics_path = "/actuator/prometheus"
+  scrape_interval = "60s"
+  forward_to = [prometheus.relabel.private.receiver]
+}
+prometheus.relabel "private" {
+  forward_to = [prometheus.remote_write.cloud.receiver]
+  rule {
+    action = "labeldrop"
+    regex = "user|user_id|workspace|workspace_id|email|url|request_id"
+  }
+}
+prometheus.remote_write "cloud" {
+  endpoint {
+    url = sys.env("METRICS_WRITE_URL")
+    basic_auth {
+      username = sys.env("METRICS_TENANT")
+      password_file = "/run/monitoring/write-token"
+    }
+    queue_config {
+      max_shards = 2
+      capacity = 2500
+    }
+  }
+  wal {
+    max_keepalive_time = "24h"
+  }
+}

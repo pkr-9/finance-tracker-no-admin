@@ -1,0 +1,9 @@
+[Unit]
+Description=Scheduled finance manifest
+[Timer]
+OnCalendar=*-*-* *:00/10:00
+Unit=finance@manifest.service
+Persistent=true
+AccuracySec=15s
+[Install]
+WantedBy=timers.target

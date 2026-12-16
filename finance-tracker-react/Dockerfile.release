@@ -1,0 +1,17 @@
+# The context contains the already verified/configured static artifact, not source.
+FROM nginxinc/nginx-unprivileged:stable-alpine@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03
+USER root
+# Patch the pinned distribution before scanning/promoting its immutable image.
+RUN apk upgrade --no-cache
+# The upstream image pins its Nginx packages in apk world. Replace its unused
+# dynamic modules and pinned vulnerable core with the patched distribution core.
+RUN apk del nginx nginx-module-geoip nginx-module-image-filter nginx-module-njs nginx-module-xslt && apk add --no-cache nginx=1.30.9-r0
+COPY site/ /usr/share/nginx/html/
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY nginx-main.conf /etc/nginx/nginx.conf
+COPY site/security-headers.conf /etc/nginx/security-headers.conf
+USER 101:101
+ENTRYPOINT []
+EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=5s --retries=3 CMD wget -q -O /dev/null http://127.0.0.1:8080/runtime-config.json || exit 1
+CMD ["nginx", "-g", "daemon off;"]

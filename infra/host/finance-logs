@@ -1,0 +1,11 @@
+/srv/finance/data/logs/caddy.log {
+  daily
+  missingok
+  rotate 27
+  maxage 28
+  dateext
+  extension .log
+  copytruncate
+  compress
+  su financelog financelog
+}

@@ -1,0 +1,20 @@
+services:
+  frontend:
+    image: ${FRONTEND_IMAGE:?Set the verified frontend digest}
+    user: "101:101"
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp:uid=101,gid=101,mode=0700,size=32m"]
+    networks: [edge]
+    volumes:
+      - ${DATA_ROOT:?}/previous:/usr/share/nginx/html/previous:ro
+    mem_limit: 96m
+    logging:
+      driver: journald
+      options: {tag: finance}
+  proxy:
+    environment:
+      APP_HOST: ${APP_HOST:?Set the frontend hostname}
+      TESTER_IP: ${TESTER_IP:?Set a trusted client IPv4 address}

@@ -1,0 +1,12 @@
+[Unit]
+Description=Finance VPS %i
+After=network-online.target docker.service
+Wants=network-online.target
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/finance/current
+ExecStart=/usr/bin/python3 scripts/vps.py %i
+UMask=0077
+TimeoutStartSec=3h
+PrivateTmp=true
+NoNewPrivileges=true

@@ -1,0 +1,10 @@
+[Unit]
+Description=Check finance public endpoints from a separate host
+After=network-online.target
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/finance/vps_watch.py
+UMask=0077
+TimeoutStartSec=90
+NoNewPrivileges=true
+PrivateTmp=true

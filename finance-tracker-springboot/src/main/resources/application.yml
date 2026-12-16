@@ -1,0 +1,80 @@
+spring:
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+      file-size-threshold: 6MB
+  datasource:
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 3000
+      validation-timeout: 1000
+      connection-init-sql: SET statement_timeout = '15s'
+  flyway:
+    enabled: true
+    baseline-on-migrate: false
+    clean-disabled: true
+    validate-migration-naming: true
+  sql:
+    init:
+      mode: never
+  mail:
+    properties:
+      mail.smtp.connectiontimeout: 3000
+      mail.smtp.timeout: 10000
+      mail.smtp.writetimeout: 10000
+server:
+  port: 8080
+  forward-headers-strategy: none
+  max-http-request-header-size: 16KB
+  tomcat:
+    max-connections: 200
+    threads:
+      max: 50
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+management:
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+  server:
+    address: 127.0.0.1
+    port: 9090
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: readinessState,db,privacyRecovery
+app:
+  platform:
+    environment: ${SPRING_PROFILES_ACTIVE:unconfigured}
+    version: 0.2.0-dev
+  cors:
+    allowed-origins: ${APP_FRONTEND_ORIGIN}
+  registration-open: false
+  providers:
+    enabled: false
+  jobs:
+    enabled: false
+logging:
+  level:
+    root: INFO
+    org.springframework.web: WARN
+    software.amazon.awssdk: WARN
+springdoc:
+  paths-to-match: /api/v1/**
+  writer-with-order-by-keys: true

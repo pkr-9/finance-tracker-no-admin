@@ -1,0 +1,6 @@
+FROM restic/restic:latest@sha256:c907f4b76cf63e41517573a37b0319ff78b83db524aac3401a1cf54521d8f2a4 AS restic
+FROM postgres@sha256:266d3c257594e195b309ae9d1805e54c788f1d7b375f56bf6c367aac6c917e7b
+RUN apk add --no-cache openssl python3
+COPY --from=restic /usr/bin/restic /usr/local/bin/restic
+ENTRYPOINT []
+CMD ["python3", "--version"]

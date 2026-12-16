@@ -1,0 +1,51 @@
+name: Operations CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: operations-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Operating safety and artifact tests
+        run: python3 -m unittest discover -s scripts/tests -v
+      - name: Validate monitoring rules with the pinned runtime
+        run: |
+          image=$(python3 -c 'import json; print(json.load(open("infra/images.json"))["prometheus"])')
+          docker run --rm --entrypoint promtool -v "$PWD/infra:/infra:ro" "$image" check rules /infra/monitoring/operations.yml /infra/privacy-alerts.yml
+      - name: Initialize and validate isolated container configuration
+        run: |
+          python3 scripts/rehearsal.py init > context-path.txt
+          context=$(tail -1 context-path.txt)
+          docker compose --env-file "$context/compose.env" -f infra/compose.rehearsal.yml config --quiet
+      - name: Validate Caddy delivery configuration
+        run: |
+          image=$(python3 -c 'import json; print(json.load(open("infra/images.json"))["caddy"])')
+          docker run --rm --entrypoint caddy -v "$PWD/infra/Caddyfile.rehearsal:/etc/caddy/Caddyfile:ro" "$image" adapt --config /etc/caddy/Caddyfile --validate >/dev/null
+      - name: Validate production overlays and restricted Caddy routes
+        env:
+          API_IMAGE: local/api:validation
+          FRONTEND_IMAGE: local/frontend:validation
+          DATA_ROOT: /srv/finance/data
+          SECRETS_ROOT: /srv/finance/secrets
+          MANIFEST_ROOT: /srv/finance-manifest/current
+          FRONTEND_ORIGIN: https://app.example.com
+          APP_HOST: app.example.com
+          API_HOST: api.example.com
+          TESTER_IP: 203.0.113.10
+          MAIL_FROM: finance@mail.example.com
+          ACME_EMAIL: ops@example.com
+          STORAGE_ENDPOINT: https://synthetic.r2.cloudflarestorage.com
+          STORAGE_BUCKET: finance-test
+        run: |
+          export POSTGRES_IMAGE=$(jq -er .postgres infra/images.json)
+          export CADDY_IMAGE=$(jq -er .caddy infra/images.json)
+          docker compose -f infra/compose.prod.yml -f infra/compose.vps.yml -f infra/compose.ops.yml --profile tools config --quiet
+          docker run --rm --network none --entrypoint caddy -e APP_HOST -e API_HOST -e TESTER_IP -e ACME_EMAIL \
+            -v "$PWD/infra/Caddyfile.prod:/etc/caddy/Caddyfile:ro" "$CADDY_IMAGE" validate --config /etc/caddy/Caddyfile --adapter caddyfile
