@@ -1,3 +1,4 @@
+import { policy } from '../src/features/identity/policy';
 import { expect, test } from '@playwright/test';
 import type { BrowserContext } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
@@ -26,7 +27,7 @@ async function fixture(context: BrowserContext, signedIn = true) {
       if (!state.signedIn) { status = 401; data = { code: 'AUTHENTICATION_REQUIRED' }; }
       else data = { user: { id: actor, displayName: 'Taylor', emailVerified: true }, authenticatedAt: new Date().toISOString(), idleExpiresAt: new Date(Date.now() + 1800000).toISOString(), absoluteExpiresAt: new Date(Date.now() + 86400000).toISOString() };
     } else if (path === '/auth/csrf') data = { token: 'c'.repeat(32), headerName: 'X-CSRF-TOKEN' };
-    else if (path === '/service-info') data = { apiVersion: 'v1', supportedFrontendVersions: ['0.18.0'], registrationOpen: false, capabilities: ['NOTIFICATIONS', 'SUPPORT'], notice: 'Synthetic test service is available.', limits: { digestItems: 20 }, privacyVersion: 'local-preview-2026-12-03', termsVersion: 'local-preview-2026-12-03' };
+    else if (path === '/service-info') data = { apiVersion: 'v1', supportedFrontendVersions: ['0.18.0'], registrationOpen: false, capabilities: ['NOTIFICATIONS', 'SUPPORT'], notice: 'Synthetic test service is available.', limits: { digestItems: 20 }, privacyVersion: policy.version, termsVersion: policy.version };
     else if (path === '/workspaces') data = { items: [] };
     else if (path === '/notification-preferences') data = preferences;
     else if (path === '/notifications') {
@@ -90,7 +91,20 @@ test('support errors retain the request ID and uncertain submissions are not aut
 test('help, policies and service guidance reflect the available implementation', async ({ page, context }) => {
   await fixture(context, false); await page.goto('/help'); await expect(page.getByRole('heading', { name: 'Download your records' })).toBeVisible();
   await expect(page.getByText('Protected exports and additional operational features are still being developed.')).toHaveCount(0);
-  await page.goto('/privacy'); await expect(page.getByRole('heading', { name: 'Notifications and support' })).toBeVisible(); await expect(page.getByRole('alert')).toHaveCount(0);
+  await page.goto('/privacy');
+
+await expect(
+  page.getByRole('heading', { name: 'Notifications and support' })
+).toBeVisible();
+
+await expect(
+  page.getByText(
+    'The service policy version could not yet be confirmed.',
+    { exact: false }
+  )
+).toHaveCount(0);
+
+await expect(page.getByRole('alert')).toHaveCount(0);
   await page.goto('/service'); await expect(page.getByText('Synthetic test service is available.')).toBeVisible(); await expect(page.getByText('digest items', { exact: true })).toBeVisible();
   expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()).violations).toEqual([]);
 });
