@@ -10,7 +10,7 @@ For a fresh deployment, follow [Deploy on one Ubuntu VPS](ubuntu-vps-deployment.
 
 | Reader | Recommended reading order |
 | --- | --- |
-| Someone new to the project | Send the [overview](project-overview.md) on its own. It works as a short project brief. |
+| New to the project | [overview](project-overview.md) short project brief. |
 | Product or engineering reviewer | [Overview](project-overview.md) → [requirements, roles and workflows](product-requirements.md) → [implemented architecture](system-walkthrough.md) → [test coverage](m21-coverage.md) → [measured results](m21-scale.md#final-local-workload-on-13-december) → [release limits](m21-release-review.md). |
 | Developer taking over | [Current status](module-status.md) → [module plan](implementation-plan.md) → [development guide](development.md) → [technical specification](technical-specification.md) → the relevant module and its tests below. |
 | Tester or operator | [Acceptance criteria](08-verification-and-migration.md) → [integrated journeys](m21-verification.md) → [API observations](m21-api-outcomes.md) → [scale and recovery](m21-scale.md) → [runbook](deployment-operations.md) → [release decision](m21-release-review.md). |
